@@ -10,7 +10,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-from studio import cel, flat, outline, scene, still, view
+from studio import cel, flat, outline, scene
 
 skin = cel('Dusk', '221A33', '39304A', '483C58', 'BB9295')
 night = cel('Midnight twill', '18162C', '282840', '343553', 'AC91A9')
@@ -279,7 +279,8 @@ def limbs():
         loft('Sleeve'+suffix,[(z,r,r,s*x,y) for z,x,y,r in arm_rows],teal,a,.014,2,24)
         for name,mat,profiles in [
             ('Cuff',night,[(1.71,.829,-.165,.129),(1.728,.825,-.158,.135),(1.83,.801,-.12,.149),(1.86,.795,-.112,.151)]),
-            ('Wrist tape',amber,[(1.754,.822,-.148,.138),(1.786,.815,-.139,.144),(1.81,.811,-.132,.148)]),
+            ('Wrist tape',amber,[(1.747,.821,-.151,.145),(1.752,.820,-.150,.148),
+             (1.793,.811,-.133,.154),(1.797,.810,-.132,.152)]),
             ('Racing band',white,[(2.515,.63,.038,.17),(2.535,.622,.037,.171),(2.63,.593,.026,.178),(2.65,.585,.023,.179)]),
             ('Band edge',night,[(2.465,.646,.046,.166),(2.492,.638,.042,.17)])]:
             loft(name+suffix,[(z,r,r,s*x,y) for z,x,y,r in profiles],mat,a,.003,1,24)
@@ -311,12 +312,12 @@ def shoe(s, suffix):
 
 
 def hand(s,suffix):
-    loft('Palm'+suffix,[(1.493,.09,.054,s*.848,-.19),(1.53,.121,.068,s*.848,-.186),
+    loft('Palm'+suffix,[(1.518,.098,.042,s*.848,-.191),(1.546,.123,.064,s*.848,-.186),
          (1.625,.127,.079,s*.843,-.18),(1.692,.094,.069,s*.833,-.167),
          (1.767,.082,.066,s*.822,-.154)],skin,'Hand'+suffix,.009,1,24,.8)
     for i,(dx,length) in enumerate(zip([-.088,-.029,.03,.089],[.211,.238,.218,.171])):
         pts = []
-        for t, r in [(0,.030),(.12,.033),(.35,.032),(.47,.031),(.55,.031),
+        for t, r in [(-.08,.025),(0,.031),(.12,.033),(.35,.032),(.47,.031),(.55,.031),
                      (.7,.03),(.76,.03),(.86,.029),(.96,.023),(1,.009)]:
             pts.append((s*(.847+dx*(1+.29*t)), -.19-.056*t*t,1.55-length*t,r))
         sweep('Digit '+str(i+1)+suffix,pts,skin,'Digit'+str(i)+suffix,.0055,1,n=12)

@@ -106,7 +106,7 @@ def animate(rig):
     for f in range(1,151):
         walk(rig,f)
     track()
-    scene.cycles.samples = 6
+    scene.cycles.samples = 10
     scene.render.filepath = '//walk/'
     scene.frame_set(66)
 
@@ -140,16 +140,16 @@ def validate(rig):
 
 def gallery(rig):
     scene.cycles.samples = 20
+    still('hand-open',16,aim=(.84,-.18,1.56),size=.78,elevation=6,pixels=(800,850))
+    curl(rig,'.R',.83)
+    still('hand-grip',-33,aim=(-.84,-.18,1.63),size=.78,elevation=-14,pixels=(800,850))
+    curl(rig,'.R',0)
     for label, angle in [('front',0),('profile',90),('back',180),('three-quarter',36)]:
         still(label,angle,size=5.12,aim=(0,0,2.25),elevation=4,pixels=(1080,1350))
     for mood in ['Base','Happy','Angry','Surprise','Sad','Wink']:
         expression(rig,mood)
         still('face-'+mood,14,aim=(0,0,3.71),size=1.93,elevation=3,pixels=(960,960))
     expression(rig)
-    still('hand-open',16,aim=(.84,-.18,1.56),size=.78,elevation=6,pixels=(800,850))
-    curl(rig,'.R',.83)
-    still('hand-grip',-33,aim=(-.84,-.18,1.63),size=.78,elevation=-14,pixels=(800,850))
-    curl(rig,'.R',0)
 
 
 def test_frames():

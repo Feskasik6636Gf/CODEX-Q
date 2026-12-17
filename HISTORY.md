@@ -545,3 +545,18 @@ python3 check_render.py 1 12
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить исходный звук 00:00–01:00, монтажные ориентиры и уточнение
+
+Приоритет изменился с пятисекундного показа на цельную первую минуту со звуком. FLAC из исходника содержит 2 646 000 стереоотсчётов при 44 100 Гц. Просмотрены сцены арены, улицы и магазина. Сохранены обновлённые кадры Искры 1–48 и сравнение лиц. Короткая постановка продолжает считаться в фоне, она не является требуемой минутой.
+
+```sh
+ffmpeg -v error -y -i reference/t312.jpg -i renders/face-Base.png -filter_complex "[0:v]crop=500:500:84:0,scale=600:600:flags=lanczos,setsar=1[a];[1:v]crop=760:760:100:90,scale=600:600:flags=lanczos,setsar=1[b];[a][b]hstack=inputs=2" -frames:v 1 -q:v 2 renders/compare-face.jpg
+ffmpeg -loglevel error -y -threads 3 -i /workspace/scratch/reference.mp4 -t 60 -vf "select='not(mod(n,30))',scale=240:136,tile=5x6" -frames:v 2 -q:v 2 /workspace/scratch/minute%02d.jpg
+ffmpeg -v error -y -threads 3 -ss 30 -t 30 -i /workspace/scratch/reference.mp4 -vf "fps=2,scale=240:136,tile=5x6" -frames:v 2 -fps_mode passthrough -q:v 2 /workspace/scratch/end%02d.jpg
+ffmpeg -v error -y -i /workspace/scratch/reference.mp4 -map 0:a:0 -t 60 -c:a flac renders/minute.flac
+ffprobe -v error -show_entries stream=codec_name,sample_rate,channels,start_time,duration,duration_ts renders/minute.flac
+python3 check_render.py 13 48
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

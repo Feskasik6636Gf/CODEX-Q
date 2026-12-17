@@ -103,6 +103,7 @@ def cel(name, shadow, mid, light, edge):
 def ink_shell():
     mat = bpy.data.materials.new("Ink • inverted hull")
     mat.use_backface_culling = True
+    mat.diffuse_color = rgb("160F29")
     g = Graph(mat)
     back = g.node('NewGeometry', -450, 210).outputs['Backfacing']
     clear = g.node('BsdfTransparent', -240, 0).outputs[0]
@@ -132,6 +133,7 @@ def contact(name, x, y, z, width, depth, opacity):
     obj = bpy.data.objects.new(name, mesh)
     scene.collection.objects.link(obj)
     obj.location = (x, y, z)
+    obj.hide_viewport = True
     mat = bpy.data.materials.new(name)
     graph = Graph(mat)
     coord = graph.node('TexCoord', -830, 0).outputs['Generated']
@@ -166,6 +168,20 @@ def view(angle=0, aim=(0, 0, 2.25), size=5.2, elevation=5, pixels=(900, 1100)):
     cam.rotation_euler = (-direction).to_track_quat('-Z', 'Y').to_euler()
     cam.data.ortho_scale = size
     scene.render.resolution_x, scene.render.resolution_y = pixels
+
+
+def layout():
+    # Start the Layout workspace on the tracked camera. Modeling keeps its overlays.
+    for area in bpy.data.screens['Layout'].areas:
+        if area.type == 'VIEW_3D':
+            space = area.spaces.active
+            space.region_3d.view_perspective = 'CAMERA'
+            space.region_3d.view_camera_zoom = -4
+            space.overlay.show_overlays = False
+            space.shading.type = 'SOLID'
+            space.shading.light = 'FLAT'
+            space.shading.color_type = 'MATERIAL'
+            space.shading.show_backface_culling = True
 
 
 def still(name, *args, **kwargs):

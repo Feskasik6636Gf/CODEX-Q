@@ -18,3 +18,5 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 Запуск из /workspace/CODEX-Q через `blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py`. Используются встроенные bpy и mathutils. Рендер Cycles на CPU, Standard, графика через эмиссию и нормали.
 
 Системный кеш расширений перенаправляется для процесса Blender через BLENDER_USER_RESOURCES=/workspace/scratch/blender.
+
+В Blender открыть Iskra.blend, Layout настроен на камеру и быстрый предпросмотр в цветах материалов. Пробел запускает воспроизведение, F12 рендерит текущий кадр с тенями и обводкой. Для редактирования с видимыми костями включить наложения Shift+Alt+Z (кнопка Show Overlays) или перейти в Modeling.

@@ -240,3 +240,37 @@ assert scene.frame_end-scene.frame_start+1==150 and scene.render.fps==30
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Собрать листы для просмотра и настроить открытие сцены на приветствии
+
+Готовы renders/views.png и renders/expressions.png. В Layout активна камера, для быстрого просмотра включены плоские цвета. При повторном открытии проверены настройки, веса, драйверы и данные сеток. В walk/ кадры 1–40 обновлены для итогового видео, остальные пока от первого прогона.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 -o //walk/#### -F PNG -s 1 -e 150 -a
+ffmpeg -v error -y -i renders/front.png -i renders/three-quarter.png -i renders/profile.png -i renders/back.png -filter_complex "[0:v][1:v][2:v][3:v]hstack=inputs=4,scale=1920:600:flags=lanczos" -frames:v 1 renders/views.png
+ffmpeg -v error -y -i renders/face-Base.png -i renders/face-Happy.png -i renders/face-Angry.png -i renders/face-Surprise.png -i renders/face-Sad.png -i renders/face-Wink.png -filter_complex "[0:v][1:v][2:v]hstack=inputs=3[a];[3:v][4:v][5:v]hstack=inputs=3[b];[a][b]vstack,scale=1440:960:flags=lanczos" -frames:v 1 renders/expressions.png
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 2 --python-exit-code 1 --python-expr '
+import bpy
+scene=bpy.context.scene
+rig=next(obj for obj in scene.objects if obj.type=="ARMATURE")
+meshes=[obj for obj in scene.objects if obj.type=="MESH" and obj.parent==rig]
+print("Parts",len(meshes),"bones",len(rig.data.bones),"IK",sum(c.type=="IK" for b in rig.pose.bones for c in b.constraints))
+assert len(rig.data.bones)==52
+assert all(abs(sum(g.weight for g in v.groups)-1)<0.0001 for obj in meshes for v in obj.data.vertices)
+print("Invalid mesh data", [obj.name for obj in meshes if obj.data.validate(verbose=False)])
+print("Face keys",[(o.name,len(o.data.shape_keys.key_blocks)) for o in meshes if o.data.shape_keys])
+for f,key in [(21,"Blink"),(66,"Happy"),(128,"Blink")]:
+    scene.frame_set(f)
+    value=bpy.data.objects["Eye.L"].data.shape_keys.key_blocks[key].value
+    print(f,key,value)
+    assert value>.99
+layout=next(a.spaces.active for a in bpy.data.screens["Layout"].areas if a.type=="VIEW_3D")
+assert layout.region_3d.view_perspective=="CAMERA" and layout.shading.show_backface_culling
+assert all(not o.hide_render for o in scene.objects)
+print("Layout verified",layout.shading.light,layout.shading.color_type)
+assert scene.frame_end-scene.frame_start+1==150 and scene.render.fps==30
+'
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

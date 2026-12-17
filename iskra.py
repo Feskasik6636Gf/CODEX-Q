@@ -10,7 +10,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-from studio import cel, flat, outline, scene
+from studio import cel, flat, outline, scene, layout
 
 skin = cel('Dusk', '221A33', '39304A', '483C58', 'BB9295')
 night = cel('Midnight twill', '18162C', '282840', '343553', 'AC91A9')
@@ -348,4 +348,5 @@ validate(rig)
 if '--test' in sys.argv:
     test_frames()
 else:
+    layout()
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'Iskra.blend'),compress=True)

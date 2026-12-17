@@ -621,3 +621,27 @@ python3 check_render.py 107 135
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Собрать три локации и завершить фоновую серию Искры
+
+Собраны стадион, улицы, касса магазина и транспорт. Тестовые проекции показали, что нужно опустить отражение на дороге и добавить глубину трибунам. Короткая постановка полностью опубликована отдельно как renders/Iskra.mp4. Минутный эпизод в работе. Короткая постановка сохранена по кадр 150.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 - <<'PY'
+import sys
+sys.path.insert(0,'film')
+from places import *
+v=Screen(640,360)
+s=Frame(0)
+arena(s)
+for j,who in enumerate(['i','v','kid','sage']):
+    actor(s,who,-5.8+j*3.95,-2.85,1.25,GUARD if j==1 else IDLE,lean=-3,turn=4)
+with open('/workspace/scratch/rgb.ppm','wb') as f:f.write(b'P6 640 360 255\n'+v.render(s))
+PY
+ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number 1 -i walk/%04d.png -frames:v 150 -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart renders/Iskra.mp4
+ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration:format=size -of json renders/Iskra.mp4
+ffmpeg -v error -y -framerate 30 -start_number 1 -i walk/%04d.png -vf "select='eq(n,0)+eq(n,7)+eq(n,13)+eq(n,19)+eq(n,25)+eq(n,30)+eq(n,34)+eq(n,39)+eq(n,44)+eq(n,48)+eq(n,53)+eq(n,57)+eq(n,60)+eq(n,63)+eq(n,66)+eq(n,69)+eq(n,73)+eq(n,78)+eq(n,82)+eq(n,87)+eq(n,92)+eq(n,98)+eq(n,103)+eq(n,110)+eq(n,116)+eq(n,121)+eq(n,127)+eq(n,133)+eq(n,140)+eq(n,149)',scale=250:-2:flags=lanczos,tile=6x5" -frames:v 1 -q:v 2 renders/poses.jpg
+python3 check_render.py 136 150
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

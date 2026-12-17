@@ -12,22 +12,23 @@ sys.path.insert(0, str(ROOT))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from studio import cel, flat, outline, scene, layout
 
-skin = cel('Dusk', '221A33', '39304A', '483C58', 'BB9295')
-night = cel('Midnight twill', '18162C', '282840', '343553', 'AC91A9')
-teal = cel('Lagoon', '07536A', '009D99', '21C3AC', 'FFE39C')
-light = cel('Sea glass', '1B958A', '45E0BD', '8CF6D6', 'FFF3B5')
-hair = cel('Paprika', '902643', 'E34B32', 'FF803B', 'FFE28B')
-copper = cel('Apricot', 'B92D34', 'F6682D', 'FF9C45', 'FFF1A8')
-root = cel('Mulberry', '401C3B', '72253D', 'A43440', 'FC9771')
-white = cel('Canvas', 'B2ACC9', 'FFF0D7', 'FFFBE7', 'FFFBE0')
-amber = cel('Saffron', 'CE5631', 'FFAB29', 'FFDA56', 'FFF1A3')
-seam = flat('Deep seam', '10394B')
-ink = flat('Graphic ink', '160F29')
-gold = flat('Luminous honey', 'FFDE79')
-cream = flat('Vanilla', 'FFF4D3')
-rose = flat('Rose', 'FF8463')
-glint = flat('Hair glint', 'FFBB58')
-tracing = flat('Reflected light', '77627C')
+skin = cel('Plum charcoal', '271C33', '3B3043', '403549', 'B78D83')
+night = cel('Midnight twill', '191427', '272337', '2E293E', 'A58878')
+teal = cel('Iris fleece', '382877', '6149CD', '7058DA', 'F3AF74')
+knit = cel('Indigo knit', '30216B', '5940BF', '684DD1', 'F0AF71')
+fold = cel('Turned cuff', '2F205E', '493297', '5038A7', 'DA926E')
+rib = flat('Rib stitch', '352368')
+shade = flat('Brim shade', '261A30')
+hair = cel('Aubergine', '21162A', '472A4A', '573555', 'DA9970')
+white = cel('Canvas', 'AAA0BF', 'F5EDF1', 'FFF5EB', 'FFE1AA')
+saffron = flat('Saffron', 'FFC857')
+porcelain = cel('Earphones', 'B1A5C7', 'FAEEDC', 'FFF4EB', 'FFD995')
+seam = flat('Deep seam', '39277E')
+ink = flat('Graphic ink', '1B1329')
+cream = flat('Vanilla', 'FFF0CE')
+tracing = flat('Reflected light', '5A4D6E')
+light = cel('Lavender', '513996', '886AE3', '9276EC', 'F8AE72')
+amber = saffron
 parts = {}
 sides = [(-1, '.R'), (1, '.L')]
 
@@ -48,7 +49,7 @@ def build(name, vertices, faces, mat, bone, width=0, sub=0):
     if width:
         data.materials.append(outline)
         shell = obj.modifiers.new('Ink • Inverted Hull', 'SOLIDIFY')
-        shell.thickness = width*1.33
+        shell.thickness = width*1.62
         shell.offset = 1
         shell.use_flip_normals = True
         shell.material_offset = 1
@@ -111,52 +112,62 @@ def head():
     loft('Face • concentric jaw loops', profile, skin, 'Head', .021, 1, 48)
     loft('Neck', [(3.00,.158,.145), (3.1,.15,.14), (3.28,.142,.14), (3.41,.16,.16)],
          skin, 'Neck', .012)
-    # The back hairline dips at the nape and rises above the forehead.
-    sections = []
-    for k in range(14):
-        sec = []
-        for j in range(48):
-            t = j*2*pi/48
-            base = -.21 + .59*cos(t)
-            a = base + (1.54-base)*k/13
-            sec.append((.623*cos(a)*sin(t), .022-.598*cos(a)*cos(t), 3.81+.62*sin(a)))
-        sections.append(sec)
-    rings('Undercut', sections, root, 'Head', .014, 1, False)
-    # Hand-specified swept locks wrap the crown. Tips are biased to one side.
-    locks = [
-        (root, [(-.5,.14,3.86,.12,.12),(-.5,.17,4.23,.17,.22),(-.31,.18,4.46,.2,.26),
-                (-.08,.16,4.54,.14,.18),(.07,.17,4.7,.008,.01)]),
-        (hair, [(.4,.15,3.99,.15,.1),(.48,.16,4.24,.22,.23),(.33,.2,4.44,.2,.29),
-                (.12,.22,4.51,.11,.18),(.03,.23,4.64,.008,.01)]),
-        (hair, [(-.41,-.27,3.88,.04,.065),(-.55,-.24,4.05,.13,.16),
-                (-.58,-.16,4.25,.105,.16),(-.7,-.1,4.39,.006,.008)]),
-        (copper, [(-.5,-.18,4.1,.079,.08),(-.4,-.22,4.36,.167,.21),
-                  (-.1,-.19,4.51,.202,.25),(.21,-.1,4.56,.144,.205),(.44,-.03,4.77,.005,.009)]),
-        (hair, [(.45,-.16,3.82,.014,.01),(.57,-.18,4.07,.151,.218),(.56,-.15,4.3,.152,.182),
-                (.68,-.12,4.47,.008,.01)]),
-        (hair, [(-.49,-.28,4.13,.09,.11),(-.26,-.41,4.31,.201,.201),
-                (.09,-.4,4.34,.253,.23),(.40,-.27,4.35,.198,.24),
-                (.61,-.16,4.46,.117,.19),(.72,-.1,4.63,.005,.01)]),
-        (copper, [(-.42,-.34,4.12,.095,.13),(-.22,-.5,4.22,.158,.135),
-                  (.10,-.49,4.22,.165,.15),(.38,-.42,4.24,.126,.14),(.58,-.32,4.38,.006,.007)]),
-        (hair, [(-.53,-.24,4.16,.07,.069),(-.39,-.44,4.14,.124,.133),
-                (-.12,-.53,4.11,.104,.11),(.18,-.54,4.17,.005,.01)])]
-    for i, (mat, path) in enumerate(locks):
-        sweep(f'Quiff {i+1}', path, mat, 'Head', .011, 2, n=16)
-    sweep('Brush reflection', [(-.31,-.539,4.22,.003),(-.22,-.606,4.26,.023),
-          (-.13,-.622,4.274,.023),(.04,-.61,4.28,.001)], glint, 'Head')
+    # A loose knit watch cap. A slanted seam and a folded crown give it
+    # a different profile from the straight hat with a pompom in the film.
+    crown = [(3.951,.626,.607,0,.008),(4.035,.666,.64,0,.012),
+             (4.163,.645,.63,.008,.036),(4.333,.563,.561,.033,.078),
+             (4.444,.453,.457,.075,.115),(4.514,.33,.345,.118,.152),
+             (4.537,.213,.22,.191,.185),(4.570,.149,.161,.28,.20),
+             (4.577,.092,.10,.314,.224),(4.566,.041,.05,.337,.236)]
+    loft('Slouched knit',crown,knit,'Head',.019,2,48)
+    cuff = [(3.846,.624,.602),(3.855,.670,.647),(3.873,.682,.663),
+            (3.997,.685,.668),(4.063,.659,.641),(4.074,.642,.626)]
+    def course(t,z,x,y):
+        return (x*sin(t),-y*cos(t),z+.048*sin(t)-.028*cos(t))
+    sections = [[course(2*pi*j/64,z,x,y) for j in range(64)] for z,x,y in cuff]
+    rings('Ribbed fold',sections,fold,'Head',.018,2)
+    for j in range(34):
+        t = (j+.38)*2*pi/34
+        sweep('Rib', [(*course(t+.024,3.896,.686,.665),.001),
+                      (*course(t+.01,3.965,.686,.668),.0065),
+                      (*course(t,4.046,.676,.658),.003)],rib,'Head',n=6)
+    # Small stitched sunflower-yellow tag with two ink bars.
+    def applique(name,t0,t1,z0,z1,depth,mat):
+        vertices = [course(t,z,.685+depth,.667+depth) for z in (z0,z1)
+                    for t in [t0+i*(t1-t0)/8 for i in range(9)]]
+        build(name,vertices,[(i,i+1,i+10,i+9) for i in range(8)],mat,'Head')
+    applique('Selvedge label',.62,.82,3.861,4.011,.007,saffron)
+    for t in [.667,.727]:
+        applique('Woven bar',t,t+.037,3.902,3.970,.011,ink)
+    # A cropped wave under the cap. The longer comma of hair sits on one side.
     for s, suffix in sides:
-        def pad(label, rows, mat, width):
-            return sweep(label+suffix, [(s*x,-.015,3.765,r,r) for x,r in rows],
-                         mat, 'Head', width, 1, n=32)
-        pad('Ear cushion', [(.51,.16),(.54,.213),(.62,.22),(.66,.203)], night, .016)
-        pad('Receiver', [(.63,.18),(.66,.19),(.715,.175),(.723,.154)], teal, .011)
-        pad('Dial', [(.716,.127),(.73,.132),(.745,.11)], night, .007)
-        line('Pulse'+suffix, [(s*.755,-.08,3.738),(s*.755,-.037,3.817),
-             (s*.755,-.01,3.705),(s*.755,.045,3.783)], gold_radius, gold, 'Head', (1,0,0))
-
-
-gold_radius = .021
+        for k in range(2 if s<0 else 1):
+            x = .503-.063*k
+            y = -.233-.084*k
+            sweep('Temple curl'+suffix, [(s*x,y,3.951,.104,.083),
+                (s*(x+.014),y-.042,3.832,.089,.072),
+                (s*(x-.014),y-.064,3.740+.028*k,.059,.049),
+                (s*(x-.068),y-.059,3.637+.060*k,.004,.005)],hair,'Head',.007,2)
+        # Ear buds follow the tilt of the head and serve as a target for the hand.
+        sweep('Ear bud'+suffix, [(s*x,-.103,3.716,r,r) for x,r in
+              [(.522,.059),(.563,.094),(.617,.095),(.655,.074),(.663,.045)]],
+              porcelain,'Head',.012,2,n=24)
+        sweep('Ear bud tail'+suffix,[(s*.618,-.105,3.695,.045),
+              (s*.623,-.104,3.639,.043),(s*.626,-.095,3.575,.035),
+              (s*.626,-.094,3.562,.029)],porcelain,'Head',.01,1)
+        line('Ear bud light'+suffix, [(s*.665,-.117,3.708),(s*.666,-.085,3.720)],
+             .013,saffron,'Head',(1,0,0))
+    # A shadow band curved to the cheek rather than a detached flat mask.
+    pts = []
+    for j in range(6):
+        for i in range(65):
+            a = (i/64-.5)*pi*1.20
+            z = 3.712 + .043*sin(a) - .057*cos(a) + j*.057
+            h = (z-3.79)/.568
+            r = sqrt(1-h*h)*(1+.07*h)
+            pts.append(((.59*r+.006)*sin(a),.014*h-(.557*r+.006)*cos(a),z))
+    build('Cast shade under brim',pts,[(i,i+1,i+66,i+65) for i in range(325)
+                                     if i%65<64],shade,'Head')
 
 
 def face_y(x, z, offset):
@@ -173,31 +184,38 @@ def expression_panel(label, s, kind, material, offset):
             u = 2*t-1
             arch = max(.0005,1-u*u)**.70
             if kind == 'eye':
-                x = s*(.238 + .148*u)
-                slope, lift, opening, curve = {
-                    'Happy': (.008, .016, .020, .063), 'Angry': (.083, -.03, .046, -.014),
-                    'Surprise': (.002,.035,.126,.002), 'Sad': (-.046,-.016,.045,-.022),
-                    'Blink': (.002,0,.010,-.02), 'Wink': (.0,.014,.012,.037)
-                }.get(mood,(.038 if s>0 else .022, .01 if s>0 else 0, .066, -.016))
-                z = 3.752 + lift + slope*u + curve*arch
-                half = opening*arch + .001
-            elif kind == 'brow':
-                x = s*(.234+.149*u)
-                tilt, raise_by = {'Happy':(.015,.023),'Sad':(-.065,.048),
-                                  'Angry':(.095,-.039),'Surprise':(0,.066)}.get(mood,(.032,.024*s))
-                z = 3.875 + tilt*u + .027*arch + raise_by
-                half = .017*arch+.002
+                x = s*(.226 + .155*u)
+                # Flat upper lid, cut-away inner corner and rounded lower lid.
+                top = 3.738 + (.033 if s>0 else .020)*u + .014*s
+                top += .011*arch - .010*(1-u)**2
+                bottom = top - (.110 if s>0 else .094)*arch
+                if mood == 'Angry':
+                    top = 3.707 + .069*u
+                    bottom = top - .067*arch
+                elif mood == 'Surprise':
+                    top = 3.698+.109*arch
+                    bottom = 3.698-.117*arch
+                elif mood in ('Happy','Wink','Blink','Sad'):
+                    base,tilt,bow,width = {
+                        'Happy':(3.666,.014,.071,.033),
+                        'Blink':(3.683,.008,-.018,.015),
+                        'Wink':(3.673,.006,.039,.022),
+                        'Sad':(3.668,-.052,.013,.073)}[mood]
+                    top = base + tilt*u + bow*arch
+                    bottom = top-width*arch
+                z = (top+bottom)/2
+                half = (top-bottom)/2 + .001
             else:
                 radius, rise, curve, gap, skew = {
                     'Happy': (.162,.024,-.046,.058,.006), 'Angry':(.118,-.018,.026,.008,0),
                     'Surprise':(.063,-.02,0,.07,0), 'Sad':(.09,-.026,.045,.01,-.008),
                     'Talk':(.115,-.012,-.01,.058,0), 'Wink':(.126,.006,-.045,.024,.037)
-                }.get(mood,(.109,.006,-.023,.008,.027))
-                x = radius*u + .021
-                z = 3.534 + rise + curve*arch + skew*u
+                }.get(mood,(.086,.004,-.006,.006,.012))
+                x = radius*u + .027
+                z = 3.513 + rise + curve*arch + skew*u
                 half = gap*arch+.001
                 if kind == 'inside':
-                    x = .021 + radius*u*.865
+                    x = .027 + radius*u*.865
                     half = max(.0002,(gap-.015)*arch)
                     if gap < .015:
                         z = 3.51
@@ -228,15 +246,9 @@ def expression_panel(label, s, kind, material, offset):
 
 def features():
     for s, suffix in sides:
-        expression_panel('Eye'+suffix, s, 'eye',gold,.013)
-        expression_panel('Brow'+suffix, s, 'brow',cream,.014)
+        expression_panel('Eye'+suffix, s, 'eye',cream,.017)
     expression_panel('Smile',1,'mouth',cream,.019)
     expression_panel('Mouth cavity',1,'inside',ink,.025)
-    for i in range(2):
-        x = .31 + i*.059
-        z = 3.602 + i*.017
-        line('Cheek dash', [(a,face_y(a,b,.012),b) for a,b in
-             [(x-.012,z-.022),(x,z),(x+.012,z+.022)]], .011, rose, 'Head')
 
 
 def jacket():
@@ -333,8 +345,8 @@ limbs()
 # Scale all local facial coordinates around the base of the jaw.
 for part, target in parts.items():
     if target == 'Head':
-        part.scale = (.842, .842, .842)
-        part.location.z = 3.22 * (1-.842)
+        part.scale = (.810, .810, .810)
+        part.location.z = 3.22 * (1-.810)
 bpy.context.view_layer.update()
 from rig import bind, check
 from motion import animate, gallery, test_frames, validate

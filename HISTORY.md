@@ -444,3 +444,19 @@ BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Перестроить голову Искры по повторной сверке с крупными планами
+
+Изменены пропорции головы, добавлены вязаная шапка с загнутым верхом, бирка, боковые пряди, вкладыши и полоса тени. Переработаны глаза, рот и мимика. Проба renders/study-cap.png показывает слишком острый наклон глаз в покое. Старая одежда в этом тесте временная. Сохранены новая хореография и старые рендеры до пересборки.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 --python-expr "import os
+from pathlib import Path
+p=Path('iskra.py').resolve()
+exec(compile(p.read_text().split('rig = bind(parts)')[0],str(p),'exec'),{'__file__':str(p)})
+from studio import scene,still
+scene.cycles.samples=8
+still('study-cap',10,aim=(0,0,3.72),size=1.64,pixels=(640,640))"
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

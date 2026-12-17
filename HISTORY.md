@@ -133,3 +133,14 @@ blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Исправить масштаб головы и проверить силуэт в трёх проекциях
+
+Голова с причёской уменьшена до 84,2% относительно подбородка. Усилена линия, проверены обратные нормали оболочки. Фронт, профиль и спина в renders/. Исправлены отстоящие от поверхности блик и язычок молнии.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py --python-expr "import bpy; o=bpy.data.objects['Face • concentric jaw loops'].evaluated_get(bpy.context.evaluated_depsgraph_get());print([(m,sum(p.center.dot(p.normal)>0 for p in o.data.polygons if p.material_index==m and abs(p.center.z-3.79)<.04),[(round(p.center.y,4),round(p.normal.y,4)) for p in o.data.polygons if p.material_index==m and p.center.y<-.556 and abs(p.center.x)<.02][:3]) for m in (0,1)])"
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

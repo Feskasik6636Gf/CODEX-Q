@@ -16,3 +16,5 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 Ожидаются H.264, 1920×1080, 30 fps, 16132 кадра.
 
 Запуск из /workspace/CODEX-Q через `blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py`. Используются встроенные bpy и mathutils. Рендер Cycles на CPU, Standard, графика через эмиссию и нормали.
+
+Системный кеш расширений перенаправляется для процесса Blender через BLENDER_USER_RESOURCES=/workspace/scratch/blender.

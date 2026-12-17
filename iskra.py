@@ -48,7 +48,7 @@ def build(name, vertices, faces, mat, bone, width=0, sub=0):
     if width:
         data.materials.append(outline)
         shell = obj.modifiers.new('Ink • Inverted Hull', 'SOLIDIFY')
-        shell.thickness = width
+        shell.thickness = width*1.33
         shell.offset = 1
         shell.use_flip_normals = True
         shell.material_offset = 1
@@ -143,8 +143,8 @@ def head():
                 (-.12,-.53,4.11,.104,.11),(.18,-.54,4.17,.005,.01)])]
     for i, (mat, path) in enumerate(locks):
         sweep(f'Quiff {i+1}', path, mat, 'Head', .011, 2, n=16)
-    sweep('Brush reflection', [(-.31,-.62,4.22,.003),(-.22,-.65,4.26,.023),
-          (-.13,-.673,4.274,.023),(.04,-.667,4.28,.001)], glint, 'Head')
+    sweep('Brush reflection', [(-.31,-.539,4.22,.003),(-.22,-.606,4.26,.023),
+          (-.13,-.622,4.274,.023),(.04,-.61,4.28,.001)], glint, 'Head')
     for s, suffix in sides:
         def pad(label, rows, mat, width):
             return sweep(label+suffix, [(s*x,-.015,3.765,r,r) for x,r in rows],
@@ -255,7 +255,7 @@ def jacket():
     line('Zipper tape',zip_path,.029,seam,'Body')
     line('Zipper',[(x,y-.022,z) for x,y,z in zip_path],.009,light,'Body')
     loft('Zip pull',[(2.93,.036,.017,0,-.363),(2.942,.042,.023,0,-.36),
-         (3.043,.025,.021,0,-.321),(3.076,.026,.015,0,-.31)],amber,'Body',.007,1,12,.65)
+         (3.043,.025,.021,0,-.306),(3.076,.026,.017,0,-.276)],amber,'Body',.007,1,12,.65)
     for s, suffix in sides:
         for mat, r, dy in [(seam,.022,0),(light,.007,-.019)]:
             line('Slant pocket'+suffix,[(s*.211,-.342+dy,1.932),(s*.276,-.314+dy,2.054),
@@ -305,8 +305,8 @@ def shoe(s, suffix):
     sole('Ankle binding',[(.274,.138,.138,.01),(.315,.142,.136,.01),(.336,.116,.124,.01)],night,.006)
     for k in range(3):
         y = -.155-.062*k
-        z = .25-.024*k
-        line('Lace'+suffix,[(s*.345+dx,y,z-abs(dx)*.23) for dx in (-.093,0,.093)],.014,amber,bone)
+        z = .265-.025*k
+        line('Lace'+suffix,[(s*.345+dx,y,z-abs(dx)*.23) for dx in (-.093,0,.093)],.017,amber,bone)
     line('Toe flash'+suffix,[(s*.345+dx,-.475+.82*dx*dx,.114) for dx in (-.055,0,.055)],.016,teal,bone)
 
 
@@ -329,5 +329,13 @@ head()
 features()
 jacket()
 limbs()
+# Scale all local facial coordinates around the base of the jaw.
+for part, target in parts.items():
+    if target == 'Head':
+        part.scale = (.842, .842, .842)
+        part.location.z = 3.22 * (1-.842)
+bpy.context.view_layer.update()
 view(25)
-still('study',25, size=5.43, aim=(0,0,2.35))
+scene.cycles.samples = 16
+for label, angle in [('front',0),('profile',90),('back',180)]:
+    still(label,angle,size=5.16,aim=(0,0,2.25),elevation=3,pixels=(720,900))

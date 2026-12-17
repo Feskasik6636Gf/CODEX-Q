@@ -274,3 +274,27 @@ assert scene.frame_end-scene.frame_start+1==150 and scene.render.fps==30
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Сопоставить модель с кадрами и проверить повторный рендер
+
+В analysis.md добавлена сверка с референсом и крупные планы. Проверены 50 ссылок. После повторного открытия сцены первый отрендеренный кадр совпал попиксельно. В walk/ кадры 1–90 финальные, оставшиеся требуют окончания второго прогона.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 2 -o /workspace/scratch/reopen-#### -F PNG -f 1
+python3 - <<'PY'
+from PIL import Image, ImageChops
+a=Image.open('walk/0001.png')
+b=Image.open('/workspace/scratch/reopen-0001.png')
+diff=ImageChops.difference(a,b)
+print(diff.getbbox(),diff.getextrema())
+PY
+python3 - <<'PY'
+from pathlib import Path
+import re
+links=re.findall(r'\]\(([^)]+)\)',Path('analysis.md').read_text())
+assert all(Path(x).is_file() for x in links)
+print(len(links),"links verified")
+PY
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

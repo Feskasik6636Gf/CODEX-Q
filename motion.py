@@ -319,14 +319,16 @@ def stage(rig, frame):
     root, base, chest = body_pose(rig,frame)
     legs(rig,frame,root)
     palms = arms(rig,frame,base,chest)
-    rig['Lift hem'] = sample([(108,0.), (113,.38), (117,1.), (121,.59), (126,0.)],frame)[0]
+    rig['Lift hem'] = sample([
+        (56,0.), (61,.38), (64,.83), (67,.55), (71,0.),
+        (108,0.), (113,.38), (117,1.), (121,.59), (126,0.)],frame)[0]
     rig.keyframe_insert(data_path='["Lift hem"]',frame=frame)
     performance(rig,frame)
     # A smooth follow leaves room in the direction of travel. No following
     # of the vertical bounce: the audience needs to see the height change.
     angle, x, travel, z, size = sample([
         (1,34,0,.08,2.2,5.26), (26,17,0,1.31,2.21,5.16),
-        (46,5,-.17,2.06,2.19,5.05), (64,-3,.27,2.2,2.43,5.69),
+        (46,5,-.17,2.06,2.19,5.05), (64,-3,.29,2.2,2.43,5.99),
         (76,-6,.44,2.34,2.26,5.49), (93,-9,-.08,2.44,2.21,5.38),
         (114,-19,-.25,2.81,2.18,5.35), (135,-23,-.09,3.25,2.19,5.01),
         (150,-21,-.13,3.34,2.19,4.99)],frame)
@@ -338,6 +340,8 @@ def stage(rig, frame):
 
 
 def track():
+    from evening import rooftop
+    rooftop()
     paint = flat('Track • pearl','EEE5DA')
     accent = flat('Track • lavender','ABA5C9')
     for s,_ in SIDES:

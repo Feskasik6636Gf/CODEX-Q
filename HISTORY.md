@@ -520,3 +520,14 @@ ffmpeg -v error -y -i /workspace/scratch/evening40.png -i /workspace/scratch/eve
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Собрать сцену на крыше, пять эмоций и повторную сверку с роликом
+
+Опубликованы обновлённая Iskra.blend, галерея и повторный анализ. В прыжке подол поднимается, камера отведена для запаса у ладоней. На 150 кадрах максимальное отклонение IK ног 0,000164, рук 0,000143. Сгиб запястья до 57,7°, поворот сегмента за кадр до 35,1°. Папка walk и видео ещё от первого показа.
+
+```sh
+ffmpeg -v error -y -i renders/face-Base.png -i renders/face-Happy.png -i renders/face-Angry.png -i renders/face-Surprise.png -i renders/face-Sad.png -i renders/face-Wink.png -filter_complex "[0:v][1:v][2:v]hstack=inputs=3[a];[3:v][4:v][5:v]hstack=inputs=3[b];[a][b]vstack,scale=1440:960:flags=lanczos" -frames:v 1 renders/expressions.png
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

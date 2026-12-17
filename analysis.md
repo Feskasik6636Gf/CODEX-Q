@@ -102,4 +102,4 @@
 
 Слева направо, сверху вниз — [базовое выражение](renders/face-Base.png), [радость](renders/face-Happy.png), [гнев](renders/face-Angry.png), [удивление](renders/face-Surprise.png), [грусть](renders/face-Sad.png), [подмигивание](renders/face-Wink.png).
 
-Полноразмерные виды — [фас](renders/front.png), [три четверти](renders/three-quarter.png), [профиль](renders/profile.png), [спина](renders/back.png). [Сцена с ригом и анимацией](Iskra.blend).
+Полноразмерные виды — [фас](renders/front.png), [три четверти](renders/three-quarter.png), [профиль](renders/profile.png), [спина](renders/back.png). [Сцена с ригом и анимацией](Iskra.blend) и [пятисекундное видео ходьбы и жеста](renders/Iskra.mp4).

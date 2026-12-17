@@ -20,3 +20,25 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 Системный кеш расширений перенаправляется для процесса Blender через BLENDER_USER_RESOURCES=/workspace/scratch/blender.
 
 В Blender открыть Iskra.blend, Layout настроен на камеру и быстрый предпросмотр в цветах материалов. Пробел запускает воспроизведение, F12 рендерит текущий кадр с тенями и обводкой. Для редактирования с видимыми костями включить наложения Shift+Alt+Z (кнопка Show Overlays) или перейти в Modeling.
+
+## Воспроизведение итоговой версии
+
+В /workspace/CODEX-Q команды ниже заново создают сцену, галерею, последовательность кадров и MP4. Если сцена отредактирована вручную, предварительно сохраните свою версию под отдельным именем.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py -- --gallery
+ffmpeg -v error -y -i renders/front.png -i renders/three-quarter.png -i renders/profile.png -i renders/back.png -filter_complex "[0:v][1:v][2:v][3:v]hstack=inputs=4,scale=1920:600:flags=lanczos" -frames:v 1 renders/views.png
+ffmpeg -v error -y -i renders/face-Base.png -i renders/face-Happy.png -i renders/face-Angry.png -i renders/face-Surprise.png -i renders/face-Sad.png -i renders/face-Wink.png -filter_complex "[0:v][1:v][2:v]hstack=inputs=3[a];[3:v][4:v][5:v]hstack=inputs=3[b];[a][b]vstack,scale=1440:960:flags=lanczos" -frames:v 1 renders/expressions.png
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 -o //walk/#### -F PNG -s 1 -e 150 -a
+ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number 1 -i walk/%04d.png -frames:v 150 -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart renders/Iskra.mp4
+ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration:format=size -of json renders/Iskra.mp4
+```
+
+В проекте четыре модуля Python. Сетки строит iskra.py, материалы и камеру — studio.py, веса и контроллеры — rig.py, ключевые кадры и тесты — motion.py. Мимика управляется свойствами арматуры Iskra • controls (Happy, Angry, Surprise, Sad, Wink, Blink, Talk). Кисти и стопы используют Wrist IK и Ankle IK. Цели сгиба — Elbow pole и Knee pole. Готовая сцена содержит ключи на кадрах 1–150.
+
+SHA-256 переданных файлов
+
+```text
+81d31dfed6841536bfffaa3a39ab4916d73aec2f4f46216931c6cbd7e8665a4b  Iskra.blend
+d4ff93bdc40decbef851c7be3373782aa840e30d33c82144d0b638ed57afd98b  renders/Iskra.mp4
+```

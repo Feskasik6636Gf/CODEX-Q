@@ -298,3 +298,42 @@ PY
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Опубликовать видео Искры и завершить проверку перед показом
+
+Этапы 1–4 завершены. Для показа пользователю готовы analysis.md, Iskra.blend, четыре вида в renders/views.png, базовое лицо и пять эмоций в renders/expressions.png, renders/hand-open.png и renders/hand-grip.png, видео renders/Iskra.mp4 и все 150 PNG в walk/. Видео H.264 800×960, 30 кадров/с, 5,000 с. Проверены декодирование, кадры ролика, SSIM 0,996545 относительно PNG после преобразования в YUV420p и 51 ссылка в разборе. Исходники — iskra.py, studio.py, rig.py, motion.py. Согласование персонажа ожидается.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from PIL import Image
+from hashlib import sha256
+expected=[Path(f'walk/{n:04d}.png') for n in range(1,151)]
+assert sorted(Path('walk').glob('*.png'))==expected
+seen=set()
+for path in expected:
+    with Image.open(path) as im:
+        assert im.size==(800,960)
+        seen.add(sha256(im.tobytes()).hexdigest())
+assert len(seen)==150
+print("150 unique frames, 800x960")
+for path in Path('renders').glob("*.png"):
+    with Image.open(path) as im:
+        im.verify()
+print("PNG gallery verified")
+PY
+ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number 1 -i walk/%04d.png -frames:v 150 -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart renders/Iskra.mp4
+ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration:format=size -of json renders/Iskra.mp4
+ffmpeg -hide_banner -loglevel info -i renders/Iskra.mp4 -framerate 30 -start_number 1 -i walk/%04d.png -filter_complex "[1:v]format=yuv420p[raw];[0:v][raw]ssim" -f null -
+ffmpeg -v error -y -i renders/Iskra.mp4 -vf "select='not(mod(n,10))+eq(n,149)',scale=300:360,tile=4x4" -frames:v 1 -q:v 2 /workspace/scratch/film.jpg
+python3 - <<'PY'
+from pathlib import Path
+import re
+links=re.findall(r'\]\(([^)]+)\)',Path('analysis.md').read_text())
+assert all(Path(x).is_file() for x in links)
+print(len(links),"links verified")
+PY
+sha256sum Iskra.blend renders/Iskra.mp4
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

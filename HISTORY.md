@@ -409,3 +409,38 @@ for key in sorted(metrics):
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Записать замечание о сходстве и сохранить исправленную постановку
+
+Отзыв о сходстве меняет приоритет. Повторно сопоставлены 00:45, 01:04, 03:55,8, 05:12 и 07:28 с галереей. Острая чёлка, брови, массивные наушники и куртка дробят силуэт. Новая постановка и проверка углов сохранены, сборка ещё с прежней внешностью. MP4 и walk от первого показа.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 --python-exit-code 1 --python-expr "import bpy,math
+from mathutils import Vector
+rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
+for f in [1,30,40,50,51,52,55,103,115,117]:
+    bpy.context.scene.frame_set(f)
+    for s in ['.L','.R']:
+        b=rig.pose.bones
+        d=rig.data.bones['Hand'+s]
+        p=b['Upper arm'+s].head
+        elbow=b['Forearm'+s].head
+        wrist=b['Hand'+s].head
+        pole=b['Elbow pole'+s].head
+        axis=(wrist-p).normalized()
+        def radius(v):
+            return (v-p-axis*axis.dot(v-p)).normalized()
+        print(f,s,'bend',round(math.degrees(b['Hand'+s].vector.angle(b['Forearm'+s].vector))), 'rest vec',d.vector, 'actual',d.tail_local-d.head_local, 'plane',round(math.degrees(radius(elbow).angle(radius(pole))),3))"
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 --python-expr "import os,sys,bpy
+sys.path.insert(0,os.getcwd())
+bpy.ops.wm.read_factory_settings(use_empty=True)
+from rig import bind
+from motion import animate,validate
+rig=bind({})
+animate(rig)
+validate(rig)"
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

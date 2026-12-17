@@ -181,11 +181,11 @@ LEFT = [
     (15,.02,.82,-.76,16,-47,34,.49), (21,.28,.14,-1.14,7,-17,20,.34),
     (26,.36,-.46,-1.01,4,19,27,.30), (30,.69,.09,-.72,34,-14,26,.18),
     (34,.61,.46,-.04,119,-14,14,.055), (38,.34,.20,.35,191,4,0,.11),
-    (45,.30,.22,.34,191,0,0,.13), (49,.45,.44,.10,155,-5,8,.28),
-    (54,-.40,.80,-.69,-5,-48,11,.84), (57,-.18,.87,-.36,47,-52,2,.72),
+    (45,.30,.22,.34,191,0,0,.13), (48,.53,.52,.20,151,-5,8,.28),
+    (55,-.40,.80,-.69,-5,-48,11,.84), (57,-.18,.87,-.36,47,-52,2,.72),
     (61,.69,.54,.51,111,8,0,.16), (64,1.00,.18,.77,133,3,0,.0),
-    (67,1.04,.12,.71,128,4,-5,.0), (71,1.09,.10,.21,108,5,9,.08),
-    (76,.61,.13,-.92,45,8,32,.55), (81,-.27,.73,-.63,-28,-51,22,.74),
+    (67,1.04,.12,.71,128,4,-5,.0), (70,1.12,.10,.27,108,5,9,.08),
+    (74,.94,.34,-.54,67,-6,19,.29), (77,.52,.43,-.93,36,-9,32,.55), (81,-.27,.73,-.63,-28,-51,22,.74),
     (86,-.40,.65,-.24,-64,-68,45,.88), (91,.09,.13,-.89,6,-28,31,.65),
     (96,.69,-.14,-.92,31,4,13,.27), (101,.94,.39,-.15,77,-13,-2,.08),
     (105,.65,.72,-.06,106,-18,-8,.03), (111,-.48,.65,-.64,-52,-37,20,.88),
@@ -204,16 +204,42 @@ RIGHT = [
     (71,.62,.44,-.74,30,-37,31,.36), (75,-.33,.85,-.15,-48,-52,29,.83),
     (79,-.47,.64,-.13,-37,-67,16,.82), (83,.43,.78,.16,59,-54,11,.37),
     (87,1.14,.22,.43,113,-2,0,.82), (91,1.17,.20,.35,110,3,0,.88),
-    (95,.84,.50,.16,94,8,27,.43), (100,.33,.17,-1.05,32,5,25,.17),
+    (94,.95,.47,.19,99,0,20,.52), (97,.79,.56,-.47,66,-8,22,.25),
+    (101,.33,.24,-1.05,32,5,25,.17),
     (105,-.10,.82,-.68,-7,-47,22,.47), (111,.09,.72,-.44,27,-57,34,.92),
-    (117,.74,.70,.44,155,-18,18,.86), (122,.62,.70,.14,141,-28,13,.74),
-    (128,.49,-.24,-.98,41,17,18,.22), (135,.16,-.12,-.96,8,9,37,.32),
+    (117,.74,.70,.44,155,-18,18,.86), (121,.72,.72,.18,137,-25,13,.74),
+    (125,.89,.41,-.57,82,-12,18,.33), (129,.49,-.24,-.98,41,17,18,.22), (135,.16,-.12,-.96,8,9,37,.32),
     (140,.04,.21,-.75,-25,-4,40,.44), (146,.015,.23,-.69,-21,-9,44,.32),
     (150,.022,.22,-.70,-22,-8,44,.34)
 ]
 
 
+def wrist_rotation(bones, side, origin, wrist, pole, pose):
+    """Ease the wrist toward the solved forearm as the bend grows."""
+    upper = bones['Upper arm'+side].length
+    lower = bones['Forearm'+side].length
+    axis = (wrist-origin).normalized()
+    reach = (wrist-origin).length
+    along = (reach*reach + upper*upper - lower*lower)/(2*reach)
+    radius = math.sqrt(max(0., upper*upper - along*along))
+    bend = pole-origin
+    bend = (bend-axis*axis.dot(bend)).normalized()
+    elbow = origin + along*axis + radius*bend
+    forearm = (wrist-elbow).normalized()
+    rest = bones['Hand'+side]
+    hand = pose @ (rest.tail_local-rest.head_local).normalized()
+    delta = hand.rotation_difference(forearm)
+    degrees = math.degrees(delta.angle)
+    if degrees <= 26:
+        return pose
+    # A soft limit preserves the drag of the hand through changes of direction.
+    reduction = degrees - 26 - 23*math.tanh((degrees-26)/23)
+    delta.angle = math.radians(reduction)
+    return delta.to_matrix() @ pose
+
+
 def arms(rig, frame, base, chest):
+    palms = {}
     for s,side in SIDES:
         path = LEFT if s>0 else RIGHT
         out, forward, up, swing, pitch, turn, grip = sample(path,frame)
@@ -232,9 +258,11 @@ def arms(rig, frame, base, chest):
             ear += gaze @ Vector((.72,-.08,.185))
             wrist = wrist.lerp(ear, sample([(34,0),(38,1),(45,1),(49,0)],frame)[0])
         height = ease((up+1.1)/1.25)
-        pole = origin + chest @ Vector((s*(.58+.5*forward),.95-.61*height,-.30-1.12*height))
+        pole = origin + chest @ Vector((s*(.58+.5*forward),1.02-.44*height,-.30-1.12*height))
         control(rig,'Elbow pole'+side,pole,frame=frame)
-        control(rig,'Wrist IK'+side,wrist,chest @ angles(pitch,-s*swing,s*turn),frame)
+        palm = wrist_rotation(rig.data.bones, side, origin, wrist, pole,
+                              chest @ angles(pitch,-s*swing,s*turn))
+        palms[side] = wrist, palm.to_quaternion()
 
         # Let the little finger follow the index. The two signs deliberately
         # isolate fingers, with a shorter release than the wrist recovery.
@@ -249,6 +277,22 @@ def arms(rig, frame, base, chest):
             fingers.append(amount)
         fan = (1-grip)*4 + peace*11
         curl(rig,side,grip,frame,fingers,fan)
+    return palms
+
+
+def ease_palms(rig, keys):
+    # A symmetric five-frame filter rounds the turn but leaves IK positions
+    # and the timing of the headphone contact untouched.
+    for _, side in SIDES:
+        for i, pair in enumerate(keys):
+            wrist, q = pair[side]
+            def average_around(offset):
+                a = keys[max(i-offset,0)][side][1]
+                b = keys[min(i+offset,len(keys)-1)][side][1]
+                return a.slerp(b,.5)
+            near = q.slerp(average_around(1),8/14)
+            pose = near.slerp(average_around(2),2/16)
+            control(rig,'Wrist IK'+side,wrist,pose.to_matrix(),i+1)
 
 
 def performance(rig, frame):
@@ -274,7 +318,7 @@ def performance(rig, frame):
 def stage(rig, frame):
     root, base, chest = body_pose(rig,frame)
     legs(rig,frame,root)
-    arms(rig,frame,base,chest)
+    palms = arms(rig,frame,base,chest)
     performance(rig,frame)
     # A smooth follow leaves room in the direction of travel. No following
     # of the vertical bounce: the audience needs to see the height change.
@@ -288,6 +332,7 @@ def stage(rig, frame):
     cam.keyframe_insert(data_path='location',frame=frame)
     cam.keyframe_insert(data_path='rotation_euler',frame=frame)
     cam.data.keyframe_insert(data_path='ortho_scale',frame=frame)
+    return palms
 
 
 def track():
@@ -315,8 +360,8 @@ def animate(rig):
                         (64,'Leap'), (74,'Absorb'), (88,'Point'), (99,'Shuffle'),
                         (117,'Knee lift'), (128,'Settle'), (141,'Peace')]:
         scene.timeline_markers.new(name,frame=frame)
-    for frame in range(1,151):
-        stage(rig,frame)
+    palms = [stage(rig,frame) for frame in range(1,151)]
+    ease_palms(rig,palms)
     track()
     scene.cycles.samples = 10
     scene.render.filepath = '//walk/'
@@ -326,6 +371,8 @@ def animate(rig):
 def validate(rig):
     bones = rig.pose.bones
     errors = {'Shin':0.,'Forearm':0.}
+    last_rotation = {}
+    max_turn = max_bend = 0.
     planted = {}
     previous = {}
     drift = 0.
@@ -341,6 +388,17 @@ def validate(rig):
                 if error > .001:
                     print('Reach',frame,bone,side,round(error,4))
                 errors[bone] = max(errors[bone],error)
+            bend = bones['Forearm'+side].vector.angle(bones['Hand'+side].vector)
+            max_bend = max(max_bend,math.degrees(bend))
+            for name in ('Upper arm','Forearm','Hand'):
+                key = name+side
+                q = bones[key].matrix.to_quaternion()
+                if key in last_rotation:
+                    turn = 2*math.acos(min(1.,abs(q.dot(last_rotation[key]))))
+                    if math.degrees(turn) > 32:
+                        print('Rapid turn',frame,key,round(math.degrees(turn),2))
+                    max_turn = max(max_turn,math.degrees(turn))
+                last_rotation[key] = q
             foot = bones['Foot'+side]
             matrix = foot.matrix @ foot.bone.matrix_local.inverted()
             points = [matrix @ Vector((s*.345,y,.014)) for y in (-.441,.163)]
@@ -355,6 +413,8 @@ def validate(rig):
             else:
                 planted.pop(s,None)
     print('Max IK error',errors,'minimum sole', min_sole,'stance slip',slip,'max drift',drift)
+    print('Max wrist bend',max_bend,'max arm rotation/frame',max_turn)
+    assert max_bend < 60 and max_turn < 45
     assert errors['Shin'] < .001 and errors['Forearm'] < .001
     assert min_sole >= 0 and slip < .0001 and drift < .0002
     scene.frame_set(64)

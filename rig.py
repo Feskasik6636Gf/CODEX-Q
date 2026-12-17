@@ -1,7 +1,7 @@
 """Iskra's armature, smooth skin weights, IK controls and facial channels."""
 import math
 import bpy
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 from studio import scene
 
 SIDES = [(-1, '.R'), (1, '.L')]
@@ -40,7 +40,8 @@ def skeleton():
         knee = (.314*s,-.085,1.045)
         ankle = (.345*s,0,.21)
         toe = (.345*s,-.38,.105)
-        add('Upper arm'+side,shoulder,elbow,'Body')
+        add('Clavicle'+side, (.12*s,0,2.885), shoulder, 'Body')
+        add('Upper arm'+side,shoulder,elbow,'Clavicle'+side)
         add('Forearm'+side,elbow,wrist,'Upper arm'+side)
         add('Hand'+side,wrist,palm,'Forearm'+side)
         add('Thigh'+side,hip,knee,'Pelvis')
@@ -170,7 +171,9 @@ def control(rig, name, position=None, rotation=(0,0,0), frame=None):
     rest = bone.bone.matrix_local.to_3x3()
     if position is not None:
         bone.location = rest.inverted() @ (Vector(position)-bone.bone.head_local)
-    rot = Euler(tuple(math.radians(a) for a in rotation)).to_matrix()
+    rot = rotation
+    if not isinstance(rot, Matrix):
+        rot = Euler(tuple(math.radians(a) for a in rotation)).to_matrix()
     quat = (rest.inverted() @ rot @ rest).to_quaternion()
     if quat.dot(bone.rotation_quaternion) < 0:
         quat.negate()
@@ -181,12 +184,15 @@ def control(rig, name, position=None, rotation=(0,0,0), frame=None):
             bone.keyframe_insert(data_path='location',frame=frame)
 
 
-def curl(rig, side, strength, frame=None):
-    for i in range(4):
-        for j, degrees in enumerate((54,66,38)):
-            control(rig,f'Finger {i}.{j}'+side,
-                    rotation=(-degrees*strength,0,0),frame=frame)
+def curl(rig, side, strength, frame=None, fingers=None, fan=0.):
     s = 1 if side=='.L' else -1
+    if fingers is None:
+        fingers = [strength]*4
+    for i, amount in enumerate(fingers):
+        for j, degrees in enumerate((54,66,38)):
+            spread = (1.5-i)*s*fan if j == 0 else 0.
+            control(rig,f'Finger {i}.{j}'+side,
+                    rotation=(-degrees*amount,spread,0),frame=frame)
     control(rig,'Thumb 0'+side,rotation=(-26*strength,-s*38*strength,0),frame=frame)
     control(rig,'Thumb 1'+side,rotation=(-36*strength,0,0),frame=frame)
 

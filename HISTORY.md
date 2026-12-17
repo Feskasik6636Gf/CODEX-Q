@@ -577,3 +577,26 @@ PYTHONPATH=/workspace/scratch/graphics python3 -c "import moderngl as gl; print(
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Перенести меши Blender и исправить обводку в проходе OpenGL
+
+Для монтажа сохранены библиотека сеток и скрипт сборки. Получено 14 368 треугольников головы, 4660 у худи и восемь состояний лица. Проверен крупный план через EGL. Звук готов. Декорации и монтаж в работе. Короткая постановка сохранена по кадр 106.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 3 --python-exit-code 1 -P film/bake.py
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 - <<'PY'
+import sys
+sys.path.insert(0,'film')
+from draw import *
+v=Screen(640,360)
+s=Frame(0)
+s.mesh('cap',T(0,0,1)@S(5),'FFFFFF',-1)
+s.mesh('Base',T(0,0,1)@S(5),'FFFFFF',0,0)
+s.mesh('hood',T(0,-6.55,1)@S(5),'FFFFFF',-1)
+with open('/workspace/scratch/rgb.ppm','wb') as f:f.write(b'P6 640 360 255\n'+v.render(s))
+PY
+ffmpeg -loglevel error -y -i /workspace/scratch/rgb.ppm /workspace/scratch/rgb.png
+python3 check_render.py 73 106
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

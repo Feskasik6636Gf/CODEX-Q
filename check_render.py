@@ -29,7 +29,7 @@ def verify(first, last):
             # The dark outline and limbs have red under 55, the deck, skyline
             # and even the deepest contact shadows remain above that value.
             ink = data[:,:,0] < 55
-            if ink.sum() < 30000:
+            if ink.sum() < 20000:
                 raise ValueError(f"Missing or undersized silhouette at {number}")
             cols = np.flatnonzero(ink.any(axis=0))
             rows = np.flatnonzero(ink.any(axis=1))

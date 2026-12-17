@@ -71,3 +71,31 @@ blender -b --factory-startup --python-expr 'import bpy;print(bpy.app.version_str
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Сохранить обзор видео, планы и раскадровки движений
+
+Просмотрены четыре обзорных листа (135 кадров через 4 с), 21 отдельный план и шесть серий движений в reference/. Главный герой в красной шапке и худи. Файлы t — секунды, f — номера с нуля при 30 fps. Серии seq идут с шагом 0,2 с, reaction — 2 кадра.
+
+```sh
+ffmpeg -hide_banner -loglevel error -i /workspace/scratch/reference.mp4 -vf "select='not(mod(n,120))',scale=304:171,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='%{pts\\:hms}':fontsize=13:fontcolor=white:box=1:boxcolor=black@0.65:x=3:y=3,tile=5x7" -fps_mode vfr -q:v 3 reference/overview-%02d.jpg
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+
+source = '/workspace/scratch/reference.mp4'
+out = Path('reference')
+def extract(seconds, name, filters):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads','3', '-ss',str(seconds), '-i',source,
+                    '-vf', filters, '-frames:v','1','-q:v','2', str(out / (name+'.jpg'))], check=True)
+
+for t in [8,48,64,68,72,80,140,156,200,212,216,312,388,408,448,527]:
+    extract(t, f't{t:03}', 'scale=960:540')
+for t in [45, 78, 234, 447, 525]:
+    extract(t, f'seq{t:03}', "select='not(mod(n,6))',scale=320:180,tile=4x4")
+for t in [45.0,45.6,46.2,235.8,449.8]:
+    extract(t, f'f{round(t*30):05}', 'scale=960:540')
+extract(47.25, 'reaction', "select='not(mod(n,2))',crop=800:528:650:402,scale=340:-2,tile=4x3")
+PY
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

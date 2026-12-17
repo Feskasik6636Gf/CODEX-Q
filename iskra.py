@@ -335,7 +335,18 @@ for part, target in parts.items():
         part.scale = (.842, .842, .842)
         part.location.z = 3.22 * (1-.842)
 bpy.context.view_layer.update()
+from rig import bind, check, control, curl, expression
+rig = bind(parts)
+check(rig)
 view(25)
-scene.cycles.samples = 16
-for label, angle in [('front',0),('profile',90),('back',180)]:
-    still(label,angle,size=5.16,aim=(0,0,2.25),elevation=3,pixels=(720,900))
+scene.cycles.samples = 14
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'Iskra.blend'),compress=True)
+control(rig,'Pelvis',(0,0,1.84))
+control(rig,'Wrist IK.L',(1.14,-.39,3.16),(0,-168,0))
+control(rig,'Elbow pole.L',(1.55,.15,1.53))
+control(rig,'Wrist IK.R',(-.81,-.34,1.84))
+control(rig,'Ankle IK.R',(-.38,-.37,.21))
+curl(rig,'.R',.87)
+expression(rig,'Happy')
+check(rig)
+still('rig-test',14,size=5.24,aim=(.15,0,2.23))

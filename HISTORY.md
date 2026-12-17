@@ -58,3 +58,16 @@ curl --silent --show-error --location --max-time 35 --range 0-4095 --max-filesiz
 ```
 
 Проверка страницы повторена вне локальной песочницы. Все три запроса остановлены прокси до передачи данных. Через read_environment_config_draft, update_environment_config_draft и повторное чтение подтверждено сохранение двух доменов в черновике. Проверка environment_status показала прежнюю действующую политику. Доступ к видео ожидает действия пользователя. Для публикации точки остановки повторяется тот же порядок Git с восемью обновлёнными файлами состояния.
+
+## Подтвердить загрузку исходного видео и сохранить способ проверки
+
+Ролик «Красный .mp4» загружен с Google Drive. H.264, 1920×1080, 30 кадров/с, 16 132 кадра, 537,797 с, аудио AAC. Контрольная сумма и повторная загрузка в ENVIRONMENT.md.
+
+```sh
+curl -fLsS --retry 2 --max-time 300 --output /workspace/scratch/reference.mp4 --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' 'https://drive.usercontent.google.com/download?id=1wudElbpav4QXbQgKXQSIYbdUpWvEm6ct&export=download&confirm=t'
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames:format=duration,size -of json /workspace/scratch/reference.mp4
+sha256sum /workspace/scratch/reference.mp4
+blender -b --factory-startup --python-expr 'import bpy;print(bpy.app.version_string,bpy.app.build_options.cycles)'
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

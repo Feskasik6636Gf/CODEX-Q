@@ -251,11 +251,11 @@ def arms(rig, frame, base, chest):
         reach = Vector((out*s,-forward,up))
         wrist = origin + chest @ reach
         if s>0 and 34 < frame < 49:
-            # Locate the ear cup with the actual head transforms.
+            # Locate the earbud with the actual head transforms.
             gaze = angles(*sample(GAZE,frame))
             neck = chest.to_quaternion().slerp(gaze.to_quaternion(),.33)
             ear = base + chest @ Vector((0,0,.98)) + neck @ Vector((0,0,.15))
-            ear += gaze @ Vector((.72,-.08,.185))
+            ear += gaze @ Vector((.595,-.089,.167))
             wrist = wrist.lerp(ear, sample([(34,0),(38,1),(45,1),(49,0)],frame)[0])
         height = ease((up+1.1)/1.25)
         pole = origin + chest @ Vector((s*(.58+.5*forward),1.02-.44*height,-.30-1.12*height))
@@ -356,7 +356,7 @@ KEY_POSES = [1, 8, 14, 20, 26, 31, 35, 40, 45, 49, 54, 58, 61, 64, 67,
 
 def animate(rig):
     scene.frame_start, scene.frame_end = 1, 150
-    for frame, name in [(1,'Strut'), (28,'Listen'), (40,'Headphones'), (54,'Coil'),
+    for frame, name in [(1,'Strut'), (28,'Listen'), (40,'Earbud'), (54,'Coil'),
                         (64,'Leap'), (74,'Absorb'), (88,'Point'), (99,'Shuffle'),
                         (117,'Knee lift'), (128,'Settle'), (141,'Peace')]:
         scene.timeline_markers.new(name,frame=frame)

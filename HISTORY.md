@@ -460,3 +460,20 @@ still('study-cap',10,aim=(0,0,3.72),size=1.64,pixels=(640,640))"
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Собрать худи, смягчить взгляд и проверить четыре ракурса
+
+Вместо куртки создано худи с объёмным капюшоном, отворотом, шнурами и скошенным карманом. Обновлены глаза, шапка, рукава, кеды и цель касания вкладыша. Низ худи следует за тазом. В пробе fit0 высота около 497 px, шапка и лицо около 130 px, отношение 3,82 против 3,74–3,97 в ролике. Просмотрены ракурсы 0°, 38°, 90° и 167°. В сохранённой сцене пока старая внешность.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 --python-expr "import os
+from pathlib import Path
+p=Path('iskra.py').resolve()
+exec(compile(p.read_text().split('rig = bind(parts)')[0],str(p),'exec'),{'__file__':str(p)})
+from studio import scene,still
+scene.cycles.samples=8
+for angle in (0,38,90,167):
+    still('fit'+str(angle),angle,aim=(0,0,2.2),size=4.96,pixels=(448,560))"
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

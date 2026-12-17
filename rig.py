@@ -114,6 +114,11 @@ def weights(tag, z):
         blend = min(1.,max(0.,.5 + .5*(joint-z)/radius))
         blend = blend*blend*(3-2*blend)
         return [(first+side,1-blend),(second+side,blend)]
+    if tag == 'Body' and z < 2.38:
+        # The hem follows the hips while the shoulders twist independently.
+        t = max(0., (z-1.84)/.54)
+        upper = t*t*(3-2*t)
+        return [('Pelvis',1-upper),('Body',upper)]
     if tag.startswith('Arm'):
         return bend('Upper arm','Forearm',2.31,.164)
     if tag.startswith('Leg'):

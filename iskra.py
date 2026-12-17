@@ -14,7 +14,7 @@ from studio import cel, flat, outline, scene, layout
 
 skin = cel('Plum charcoal', '271C33', '3B3043', '403549', 'B78D83')
 night = cel('Midnight twill', '191427', '272337', '2E293E', 'A58878')
-teal = cel('Iris fleece', '382877', '6149CD', '7058DA', 'F3AF74')
+fleece = cel('Iris fleece', '382877', '6149CD', '7058DA', 'F3AF74')
 knit = cel('Indigo knit', '30216B', '5940BF', '684DD1', 'F0AF71')
 fold = cel('Turned cuff', '2F205E', '493297', '5038A7', 'DA926E')
 rib = flat('Rib stitch', '352368')
@@ -27,8 +27,6 @@ seam = flat('Deep seam', '39277E')
 ink = flat('Graphic ink', '1B1329')
 cream = flat('Vanilla', 'FFF0CE')
 tracing = flat('Reflected light', '5A4D6E')
-light = cel('Lavender', '513996', '886AE3', '9276EC', 'F8AE72')
-amber = saffron
 parts = {}
 sides = [(-1, '.R'), (1, '.L')]
 
@@ -117,8 +115,8 @@ def head():
     crown = [(3.951,.626,.607,0,.008),(4.035,.666,.64,0,.012),
              (4.163,.645,.63,.008,.036),(4.333,.563,.561,.033,.078),
              (4.444,.453,.457,.075,.115),(4.514,.33,.345,.118,.152),
-             (4.537,.213,.22,.191,.185),(4.570,.149,.161,.28,.20),
-             (4.577,.092,.10,.314,.224),(4.566,.041,.05,.337,.236)]
+             (4.551,.231,.233,.19,.179),(4.585,.149,.161,.24,.20),
+             (4.616,.092,.10,.268,.218),(4.618,.041,.05,.281,.224)]
     loft('Slouched knit',crown,knit,'Head',.019,2,48)
     cuff = [(3.846,.624,.602),(3.855,.670,.647),(3.873,.682,.663),
             (3.997,.685,.668),(4.063,.659,.641),(4.074,.642,.626)]
@@ -131,6 +129,8 @@ def head():
         sweep('Rib', [(*course(t+.024,3.896,.686,.665),.001),
                       (*course(t+.01,3.965,.686,.668),.0065),
                       (*course(t,4.046,.676,.658),.003)],rib,'Head',n=6)
+    line('Fold piping',[course(i*2*pi/80,4.061,.669,.65) for i in range(82)],
+         .011,ink,'Head',(0,0,1))
     # Small stitched sunflower-yellow tag with two ink bars.
     def applique(name,t0,t1,z0,z1,depth,mat):
         vertices = [course(t,z,.685+depth,.667+depth) for z in (z0,z1)
@@ -186,8 +186,8 @@ def expression_panel(label, s, kind, material, offset):
             if kind == 'eye':
                 x = s*(.226 + .155*u)
                 # Flat upper lid, cut-away inner corner and rounded lower lid.
-                top = 3.738 + (.033 if s>0 else .020)*u + .014*s
-                top += .011*arch - .010*(1-u)**2
+                top = 3.738 + (.020 if s>0 else .010)*u + .014*s
+                top += .011*arch - .003*(1-u)**2
                 bottom = top - (.110 if s>0 else .094)*arch
                 if mood == 'Angry':
                     top = 3.707 + .069*u
@@ -251,32 +251,42 @@ def features():
     expression_panel('Mouth cavity',1,'inside',ink,.025)
 
 
-def jacket():
-    sections = [(1.727,.395,.289),(1.751,.436,.319),(1.84,.461,.333),
-                (2.05,.465,.348),(2.43,.446,.337),(2.74,.45,.338),
-                (2.92,.476,.312),(3.007,.423,.285),(3.066,.295,.234),(3.087,.182,.18)]
-    loft('Track jacket',sections,teal,'Body',.02,2,exponent=.79)
-    loft('Elastic waist',[(1.713,.393,.302),(1.727,.441,.32),(1.80,.45,.335),
-         (1.843,.45,.334)],night,'Body',.012,exponent=.79)
-    loft('Stand collar',[(2.99,.232,.226),(3.049,.302,.265),(3.201,.286,.254),
-         (3.228,.26,.236)],night,'Body',.014,exponent=.8)
-    loft('Collar piping',[(3.17,.294,.26),(3.19,.295,.26),(3.208,.283,.252)],
-         amber,'Body',.002,exponent=.8)
-    zip_path = [(0,-.333,1.77),(0,-.346,1.88),(0,-.36,2.13),(0,-.343,2.54),
-                (0,-.345,2.75),(0,-.318,2.93),(0,-.26,3.045),(0,-.274,3.131)]
-    line('Zipper tape',zip_path,.029,seam,'Body')
-    line('Zipper',[(x,y-.022,z) for x,y,z in zip_path],.009,light,'Body')
-    loft('Zip pull',[(2.93,.036,.017,0,-.363),(2.942,.042,.023,0,-.36),
-         (3.043,.025,.021,0,-.306),(3.076,.026,.017,0,-.276)],amber,'Body',.007,1,12,.65)
+def hoodie():
+    rows = [(1.718,.388,.281),(1.746,.443,.326),(1.837,.467,.346),
+            (1.967,.49,.359),(2.12,.499,.365),(2.31,.49,.358),
+            (2.56,.475,.349),(2.76,.476,.338),(2.94,.49,.314),
+            (3.022,.428,.281),(3.066,.295,.234),(3.087,.182,.18)]
+    loft('Fleece pullover',rows,fleece,'Body',.021,2,exponent=.76)
+    loft('Elastic waist',[(1.711,.398,.296),(1.722,.433,.319),(1.785,.465,.343),
+         (1.854,.467,.35)],fold,'Body',.008,exponent=.76)
+    # Folded hood drapes down the back. The cowl tapers to an overlapping lapel.
+    loft('Draped hood',[(2.44,.076,.055,0,.34),(2.48,.23,.109,0,.354),
+         (2.62,.339,.151,0,.345),(2.88,.405,.214,0,.298),
+         (3.073,.399,.246,0,.257),(3.172,.346,.206,0,.234),
+         (3.222,.209,.152,0,.211)],fleece,'Body',.014,2)
+    loft('Cowl',[(2.829,.116,.23,0,-.118),(2.954,.254,.343,0,-.042),
+         (3.06,.351,.36),(3.153,.319,.295),(3.192,.245,.222),
+         (3.171,.163,.154)],fleece,'Body',.012,2)
+    line('Collar fold',[(.26,-.201,3.128),(.225,-.297,3.079),(.158,-.36,3.021),
+         (.071,-.387,2.922),(.024,-.363,2.90)],.014,seam,'Body')
     for s, suffix in sides:
-        for mat, r, dy in [(seam,.022,0),(light,.007,-.019)]:
-            line('Slant pocket'+suffix,[(s*.211,-.342+dy,1.932),(s*.276,-.314+dy,2.054),
-                 (s*.368,-.259+dy,2.217)],r,mat,'Body')
-    # Lightning emblem on the left breast.
-    points = [(.23,2.86),(.128,2.671),(.211,2.68),(.157,2.54),(.331,2.752),(.24,2.735),(.303,2.86)]
-    for back in (False, True):
-        coords = [(x*(-1 if back else 1), (.357-.44*x*x)*(1 if back else -1),z) for x,z in points]
-        build('Spark emblem',coords,[tuple(range(len(coords)))],amber,'Body')
+        x = .103*s
+        tip = 2.476+.041*s
+        line('Hood cord'+suffix,[(x,-.385,2.944),(x,-.396,2.904),
+             (x*1.03,-.382,2.759),(x*1.20,-.386,tip+.091),
+             (x*1.27,-.399,tip)],.020,cream,'Body')
+        sweep('Dipped tip'+suffix,[(x*1.28,-.4,tip-.032,.022),
+              (x*1.26,-.399,tip+.025,.023),(x*1.25,-.397,tip+.04,.022)],
+              saffron,'Body')
+    def stitch(x,z):
+        return (x, -.375 + .42*abs(x)**2 + .20*max(0,2-z),z)
+    # Asymmetric patch pocket with one angled opening and a woven tab.
+    path = [(-.337,1.89),(-.333,1.929),(-.256,2.09),(-.22,2.144),
+            (-.171,2.165),(.051,2.201),(.223,2.231),(.248,2.222),
+            (.315,2.024),(.332,1.907),(.334,1.884)]
+    line('Pocket seam', [stitch(x,z) for x,z in path],.014,seam,'Body')
+    line('Pocket tab', [stitch(x,z) for x,z in [(.252,2.196),(.264,2.161),
+         (.276,2.121)]],.018,saffron,'Body')
 
 
 def limbs():
@@ -284,18 +294,17 @@ def limbs():
         a = 'Arm'+suffix
         l = 'Leg'+suffix
         # Loops pack closely around each flexion zone.
-        arm_rows = [(1.745,.82,-.151,.128),(1.825,.803,-.126,.148),(2.07,.75,-.022,.15),
-                    (2.245,.707,.043,.143),(2.31,.69,.065,.14),(2.368,.674,.055,.153),
-                    (2.56,.611,.036,.162),(2.82,.529,0,.181),(2.94,.495,0,.172),
-                    (3.008,.493,0,.129),(3.043,.49,0,.05)]
-        loft('Sleeve'+suffix,[(z,r,r,s*x,y) for z,x,y,r in arm_rows],teal,a,.014,2,24)
-        for name,mat,profiles in [
-            ('Cuff',night,[(1.71,.829,-.165,.129),(1.728,.825,-.158,.135),(1.83,.801,-.12,.149),(1.86,.795,-.112,.151)]),
-            ('Wrist tape',amber,[(1.747,.821,-.151,.145),(1.752,.820,-.150,.148),
-             (1.793,.811,-.133,.154),(1.797,.810,-.132,.152)]),
-            ('Racing band',white,[(2.515,.63,.038,.17),(2.535,.622,.037,.171),(2.63,.593,.026,.178),(2.65,.585,.023,.179)]),
-            ('Band edge',night,[(2.465,.646,.046,.166),(2.492,.638,.042,.17)])]:
-            loft(name+suffix,[(z,r,r,s*x,y) for z,x,y,r in profiles],mat,a,.003,1,24)
+        arm_rows = [(1.745,.82,-.151,.129),(1.832,.803,-.126,.151),(1.96,.777,-.071,.163),
+                    (2.185,.722,.023,.162),(2.251,.704,.047,.166),(2.314,.69,.065,.158),
+                    (2.382,.67,.058,.168),(2.56,.611,.036,.172),(2.82,.529,0,.193),
+                    (2.94,.495,0,.189),(3.045,.493,0,.132),(3.075,.49,0,.045)]
+        loft('Sleeve'+suffix,[(z,r,r,s*x,y) for z,x,y,r in arm_rows],fleece,a,.015,2,24)
+        loft('Rib cuff'+suffix,[(1.705,.126,.123,s*.83,-.166),
+             (1.724,.138,.137,s*.825,-.158),(1.81,.151,.152,s*.805,-.128),
+             (1.834,.15,.151,s*.803,-.124)],fold,a,.007,1,24)
+        for z,x,y in [(2.215,.716,.032),(2.269,.703,.053)]:
+            line('Elbow tuck'+suffix,[(s*(x+u),y-.162+u*u*2.8,z-.18*u)
+                 for u in (-.079,-.055,.011,.061)],.009,seam,a)
         leg_rows = [(.16,.345,0,.104),(.33,.34,-.01,.098),(.75,.324,-.055,.105),
                     (.97,.316,-.079,.112),(1.045,.314,-.085,.111),(1.12,.311,-.078,.115),
                     (1.46,.301,-.047,.118),(1.85,.285,0,.13),(2.0,.285,0,.122)]
@@ -314,13 +323,13 @@ def shoe(s, suffix):
          (.088,.166,.336,-.139)],night,.009)
     sole('Sneaker',[(.071,.167,.334,-.139),(.104,.176,.34,-.14),(.155,.17,.323,-.14),
          (.212,.155,.226,-.064),(.26,.129,.148,-.003),(.29,.13,.135,0)], white,.014)
-    sole('Heel counter',[(.168,.142,.135,.037),(.24,.146,.145,.03),(.308,.135,.136,.015)],teal,.009)
+    sole('Heel counter',[(.168,.142,.135,.037),(.24,.146,.145,.03),(.308,.135,.136,.015)],night,.009)
     sole('Ankle binding',[(.274,.138,.138,.01),(.315,.142,.136,.01),(.336,.116,.124,.01)],night,.006)
     for k in range(3):
         y = -.155-.062*k
         z = .265-.025*k
-        line('Lace'+suffix,[(s*.345+dx,y,z-abs(dx)*.23) for dx in (-.093,0,.093)],.017,amber,bone)
-    line('Toe flash'+suffix,[(s*.345+dx,-.475+.82*dx*dx,.114) for dx in (-.055,0,.055)],.016,teal,bone)
+        line('Lace'+suffix,[(s*.345+dx,y,z-abs(dx)*.23) for dx in (-.093,0,.093)],.012,tracing,bone)
+    line('Toe flash'+suffix,[(s*.345+dx,-.475+.82*dx*dx,.114) for dx in (-.055,0,.055)],.016,knit,bone)
 
 
 def hand(s,suffix):
@@ -340,7 +349,7 @@ def hand(s,suffix):
 
 head()
 features()
-jacket()
+hoodie()
 limbs()
 # Scale all local facial coordinates around the base of the jaw.
 for part, target in parts.items():

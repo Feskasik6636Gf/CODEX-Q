@@ -531,3 +531,17 @@ BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Опубликовать кадры 1–12 новой постановки Искры
+
+На GitHub сохранены обновлённые сцена, виды и кадры 1–12. Разобран первый шаг. Добавлена программная проверка размеров и уникальности изображений, а также запаса у границ кадра. Проверены 12 разных RGB-кадров 800×960 без обрезки тёмного контура. Полный рендер продолжается. В MP4 пока первая версия.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 -o //walk/#### -F PNG -s 1 -e 150 -a
+python3 check_render.py 1 8
+python3 check_render.py 1 12
+# 12 distinct RGB frames, 800 x 960
+# Smallest outline margins in px, with frame number: {'left': (209, 1), 'right': (201, 1), 'top': (106, 1), 'bottom': (65, 1)}
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

@@ -36,3 +36,25 @@ python3 --version
 ## Порядок публикации контрольной точки
 
 Добавить только файлы этапа через `git add`, выполнить `git diff --cached --check` и `git commit`. Выполнить `git push origin HEAD:refs/heads/main`. Сверить `git rev-parse HEAD` с `git ls-remote origin refs/heads/main`, прочитать дерево опубликованной ветки через Git и проверить файлы. Проверить `git status --short --branch`.
+
+## Проверка публикации и доступа к ролику
+
+Первая точка отправлена в main. Локальный и удалённый SHA совпали (`cc1afb9ecabea70e3f05f412b1a499da4464f326`). После fetch дерево содержало README.md и все десять документов, сравнение дало код 0. Рабочее дерево чистое.
+
+```sh
+git add -- AGENTS.md CONTEXT.md REQUIREMENTS.md HANDOFF.md TASKS.md DECISIONS.md HISTORY.md ERRORS.md ENVIRONMENT.md PROGRESS.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m 'Сохранить протокол CODEX Q, полную задачу и начальное состояние проекта'
+git push origin HEAD:refs/heads/main
+git rev-parse HEAD
+git ls-remote origin refs/heads/main
+git status --short --branch
+git fetch --no-tags origin main
+git ls-tree -r --name-only FETCH_HEAD
+git diff --exit-code FETCH_HEAD -- AGENTS.md CONTEXT.md REQUIREMENTS.md HANDOFF.md TASKS.md DECISIONS.md HISTORY.md ERRORS.md ENVIRONMENT.md PROGRESS.md
+curl --silent --show-error --location --max-time 35 --range 0-4095 --max-filesize 1048576 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' 'https://drive.google.com/file/d/1wudElbpav4QXbQgKXQSIYbdUpWvEm6ct/view?usp=drivesdk'
+curl --silent --show-error --location --max-time 35 --range 0-4095 --max-filesize 1048576 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' 'https://drive.usercontent.google.com/download?id=1wudElbpav4QXbQgKXQSIYbdUpWvEm6ct&export=download'
+```
+
+Проверка страницы повторена вне локальной песочницы. Все три запроса остановлены прокси до передачи данных. Через read_environment_config_draft, update_environment_config_draft и повторное чтение подтверждено сохранение двух доменов в черновике. Проверка environment_status показала прежнюю действующую политику. Доступ к видео ожидает действия пользователя. Для публикации точки остановки повторяется тот же порядок Git с восемью обновлёнными файлами состояния.

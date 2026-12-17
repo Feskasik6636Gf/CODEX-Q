@@ -154,3 +154,15 @@ BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Анимировать шаг и приветствие, проверить опору на 150 кадрах
+
+В Iskra.blend записана анимация на 150 кадров при 30 fps, проходка с противоходом рук, улыбкой, морганием и взмахом. В motion.py проверены все кадры. Максимальная погрешность IK 0,000136, смещение лодыжки за кадр опоры менее 0,000004, минимум высоты контрольной точки подошвы 0,00599. Просмотрены 16 поз в renders/poses.jpg.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py -- --test
+ffmpeg -v error -y -pattern_type glob -i '/workspace/scratch/pose*.png' -vf 'scale=316:-2,tile=4x4' -frames:v 1 -q:v 2 renders/poses.jpg
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

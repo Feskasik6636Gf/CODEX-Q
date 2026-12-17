@@ -600,3 +600,24 @@ python3 check_render.py 73 106
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Проверить композицию участников и позы первого эпизода
+
+Собраны Искра, соперник, ребёнок на самокате и прохожий с продуктами для заданных планов, в том числе жесты и работа ног. Поднят шлем, уточнены силуэты обуви после первого теста. Звук и подготовленные сетки опубликованы. Короткая постановка сохранена по кадр 135.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 - <<'PY'
+import sys
+sys.path.insert(0,'film')
+from cast import *
+v=Screen(640,360)
+s=Frame(0)
+for j,who in enumerate(['i','v','kid','sage']):
+    actor(s,who,-5.8+j*3.95,-2.85,1.25,GUARD if j==1 else IDLE,lean=-3,turn=4)
+with open('/workspace/scratch/rgb.ppm','wb') as f:f.write(b'P6 640 360 255\n'+v.render(s))
+PY
+ffmpeg -loglevel error -y -i /workspace/scratch/rgb.ppm film/cast-test.png
+python3 check_render.py 107 135
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

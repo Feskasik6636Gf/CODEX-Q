@@ -560,3 +560,20 @@ python3 check_render.py 13 48
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Разметить смены планов по 1800 кадрам и проверить программный OpenGL
+
+Просмотрена первая минута с шагом 0,4 с, получены кандидаты монтажных склеек и два листа ориентиров. Внешний вывод через EGL и Mesa llvmpipe доступен. Сохранены кадры 49–72 отдельной короткой сцены и исходный звук первой минуты. Полнометражный фрагмент ещё строится.
+
+```sh
+ffmpeg -v error -y -threads 2 -t 60 -i /workspace/scratch/reference.mp4 -an -vf scale=192:108:flags=fast_bilinear -pix_fmt rgb24 -f rawvideo /workspace/scratch/minute.rgb
+python3 film/cuts.py
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -i /workspace/scratch/minute.rgb -vf "select='between(n,0,899)*not(mod(n-0,12))',scale=164:-2,tile=5x15" -frames:v 1 -q:v 2 /workspace/scratch/marks.jpg
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -i /workspace/scratch/minute.rgb -vf "select='between(n,900,1799)*not(mod(n-900,12))',scale=154:-2,tile=5x15" -frames:v 1 -q:v 2 /workspace/scratch/marks2.jpg
+cp /workspace/scratch/marks.jpg film/timeline1.jpg
+cp /workspace/scratch/marks2.jpg film/timeline2.jpg
+python3 -m pip install --target /workspace/scratch/graphics moderngl==5.12.0 glcontext==3.0.0
+PYTHONPATH=/workspace/scratch/graphics python3 -c "import moderngl as gl; print(gl.create_context(standalone=True,backend='egl').info['GL_RENDERER'])"
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

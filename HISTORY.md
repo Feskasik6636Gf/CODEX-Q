@@ -373,3 +373,39 @@ ffmpeg -v error -y -pattern_type glob -i '/workspace/scratch/iskra-poses/pose*.p
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Развести жест с коленом и лицом и замерить углы в запястьях
+
+Собрана новая сцена на 54 костях. Кисть в акценте шагом вынесена в сторону, в приземлении поднята к груди. IK и опоры прошли повторную проверку. Измерения по кадрам показали два резких перегиба запястий до 91,8° и поворот предплечья до 44° за кадр. Видео и папка walk ещё от первого показа.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 --python-exit-code 1 --python-expr "import bpy, math
+scene = bpy.context.scene
+rig = next(o for o in scene.objects if o.type=='ARMATURE')
+bones = rig.pose.bones
+metrics, last = {}, {}
+def add(key,value):
+    metrics.setdefault(key,[]).append((round(value,2),f))
+def angle(a,b):
+    return math.degrees(math.acos(min(1,max(-1,a.dot(b)))))
+for f in range(1,151):
+    scene.frame_set(f)
+    for s in ['.R','.L']:
+        for name in ('Upper arm','Forearm','Hand','Shin','Thigh'):
+            key=name+s
+            bone = bones[key]
+            vec = bone.vector.normalized()
+            quat = bone.matrix.to_quaternion()
+            if key in last:
+                u,q=last[key]
+                add(key+' turn',angle(u,vec))
+                add(key+' rot',2*math.degrees(math.acos(min(1.,abs(quat.dot(q))))))
+            last[key] = vec, quat
+        add('wrist'+s,angle(bones['Forearm'+s].vector.normalized(),bones['Hand'+s].vector.normalized()))
+for key in sorted(metrics):
+    print(key, sorted(metrics[key],reverse=True)[:5])
+"
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

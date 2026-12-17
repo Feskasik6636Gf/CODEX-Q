@@ -10,6 +10,8 @@ OUT = Path(__file__).resolve().parent / "renders"
 OUT.mkdir(exist_ok=True)
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 6
+# Only the camera reads emission. There is no indirect illumination to sample.
+scene.cycles.use_light_tree = False
 scene.cycles.max_bounces = 1
 scene.cycles.transparent_max_bounces = 24
 scene.cycles.use_denoising = False
@@ -33,6 +35,8 @@ def rgb(code):
 class Graph:
     def __init__(self, owner):
         owner.use_nodes = True
+        if isinstance(owner,bpy.types.Material):
+            owner.cycles.emission_sampling = 'NONE'
         self.tree = owner.node_tree
         self.tree.nodes.clear()
 
@@ -116,6 +120,7 @@ def ink_shell():
 outline = ink_shell()
 world = bpy.data.worlds.new('Dawn • seamless paper')
 scene.world = world
+world.cycles.sampling_method = 'NONE'
 g = Graph(world)
 window = g.node('TexCoord', -700, 40).outputs['Window']
 split = g.node('SeparateXYZ', -470, 40)

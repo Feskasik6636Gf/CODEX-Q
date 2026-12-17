@@ -73,7 +73,7 @@ def skeleton():
             fingers.assign(bone)
         else:
             body.assign(bone)
-    for key in MOODS:
+    for key in (*MOODS, 'Lift hem'):
         rig[key] = 0.
         rig.id_properties_ui(key).update(min=0., max=1., default=0.)
     return rig

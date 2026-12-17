@@ -319,6 +319,8 @@ def stage(rig, frame):
     root, base, chest = body_pose(rig,frame)
     legs(rig,frame,root)
     palms = arms(rig,frame,base,chest)
+    rig['Lift hem'] = sample([(108,0.), (113,.38), (117,1.), (121,.59), (126,0.)],frame)[0]
+    rig.keyframe_insert(data_path='["Lift hem"]',frame=frame)
     performance(rig,frame)
     # A smooth follow leaves room in the direction of travel. No following
     # of the vertical bounce: the audience needs to see the height change.

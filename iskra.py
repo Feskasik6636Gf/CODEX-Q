@@ -235,7 +235,7 @@ def expression_panel(label, s, kind, material, offset):
     obj = build(label, coords('Base'), faces, material, 'Head')
     obj.shape_key_add(name='Basis')
     for mood in ['Happy','Angry','Surprise','Sad','Wink','Blink','Talk']:
-        if mood == 'Wink' and s>0 and kind in ('eye','brow'):
+        if mood == 'Wink' and s>0 and kind in ('eye',):
             continue
         if mood=='Blink' and kind!='eye' or mood=='Talk' and kind not in ('mouth','inside'):
             continue
@@ -249,6 +249,23 @@ def features():
         expression_panel('Eye'+suffix, s, 'eye',cream,.017)
     expression_panel('Smile',1,'mouth',cream,.019)
     expression_panel('Mouth cavity',1,'inside',ink,.025)
+
+
+def fit_hem():
+    """Lift the side of the sweatshirt over the knee on the high step."""
+    for obj, tag in parts.items():
+        if tag != 'Body' or min(p.co.z for p in obj.data.vertices) > 2.36:
+            continue
+        obj.shape_key_add(name='Basis')
+        key = obj.shape_key_add(name='Lift hem')
+        for point in key.data:
+            x, y, z = point.co
+            low = max(0., min(1., (2.34-z)/.61))
+            front = max(0., min(1.,(.14-y)/.34))
+            left = max(0., min(1.,(x+.07)/.32))
+            amount = low * front * left*left*(3-2*left)
+            point.co.z += .235*amount
+            point.co.y -= .068*amount
 
 
 def hoodie():
@@ -350,6 +367,7 @@ def hand(s,suffix):
 head()
 features()
 hoodie()
+fit_hem()
 limbs()
 # Scale all local facial coordinates around the base of the jaw.
 for part, target in parts.items():

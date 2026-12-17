@@ -488,3 +488,35 @@ ffmpeg -v error -y -pattern_type glob -i '/workspace/scratch/iskra-poses/pose*.p
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Добавить движение подола, пересобрать виды Искры и проверить закатный свет
+
+Обновлены виды и крупные планы кистей. На 117-м кадре подол приподнимается над бедром через Lift hem. Проверена процедурная площадка на крыше в четырёх пробах. На 64-м нужен дополнительный подъём подола и запас по ширине кадра. Продолжается сборка галереи и промежуточной сцены без площадки. Видео пока прежнее.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py -- --gallery
+ffmpeg -v error -y -i renders/front.png -i renders/three-quarter.png -i renders/profile.png -i renders/back.png -filter_complex "[0:v][1:v][2:v][3:v]hstack=inputs=4,scale=1920:600:flags=lanczos" -frames:v 1 renders/views.png
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 --python-expr "import os
+from pathlib import Path
+p=Path('iskra.py').resolve()
+__file__=str(p)
+exec(compile(p.read_text().split('check(rig)')[0],str(p),'exec'))
+from motion import stage,track
+from rig import control
+from evening import rooftop
+track()
+rooftop()
+for f in (40,64,117,142):
+    scene.frame_set(f)
+    for side,(wrist,rot) in stage(rig,f).items():
+        control(rig,'Wrist IK'+side,wrist,rot.to_matrix(),f)
+    scene.frame_set(f)
+    scene.cycles.samples=5
+    scene.render.resolution_percentage=55
+    scene.render.filepath='/workspace/scratch/evening%d.png'%f
+    import bpy
+    bpy.ops.render.render(write_still=True)"
+ffmpeg -v error -y -i /workspace/scratch/evening40.png -i /workspace/scratch/evening64.png -i /workspace/scratch/evening117.png -i /workspace/scratch/evening142.png -filter_complex "hstack=inputs=4" -frames:v 1 -q:v 2 renders/rooftop-test.jpg
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

@@ -166,3 +166,31 @@ BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -
 ```
 
 Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».
+
+## Сохранить первую секунду проходки и проверку сцены после открытия
+
+Опубликованная ранее сцена повторно открыта в Blender. У 83 сеток модели проверены данные и сумма весов, доступны 52 кости, 4 IK, моргание на 21 и 128 и улыбка на 66. Сохранены исходные PNG 0001–0030 в walk/. Идёт рендер продолжения и галереи.
+
+```sh
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 4 -o //walk/#### -F PNG -s 1 -e 150 -a
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b --factory-startup -t 4 --python-exit-code 1 -P iskra.py -- --gallery
+BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 2 --python-exit-code 1 --python-expr '
+import bpy
+scene=bpy.context.scene
+rig=next(obj for obj in scene.objects if obj.type=="ARMATURE")
+meshes=[obj for obj in scene.objects if obj.type=="MESH" and obj.parent==rig]
+print("Parts",len(meshes),"bones",len(rig.data.bones),"IK",sum(c.type=="IK" for b in rig.pose.bones for c in b.constraints))
+assert len(rig.data.bones)==52
+assert all(abs(sum(g.weight for g in v.groups)-1)<0.0001 for obj in meshes for v in obj.data.vertices)
+print("Invalid mesh data", [obj.name for obj in meshes if obj.data.validate(verbose=False)])
+print("Face keys",[(o.name,len(o.data.shape_keys.key_blocks)) for o in meshes if o.data.shape_keys])
+for f,key in [(21,"Blink"),(66,"Happy"),(128,"Blink")]:
+    scene.frame_set(f)
+    value=bpy.data.objects["Eye.L"].data.shape_keys.key_blocks[key].value
+    print(f,key,value)
+    assert value>.99
+assert scene.frame_end-scene.frame_start+1==150 and scene.render.fps==30
+'
+```
+
+Для публикации выполнена последовательность Git из раздела «Порядок публикации контрольной точки».

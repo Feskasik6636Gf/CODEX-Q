@@ -980,3 +980,15 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Пересчитать арену и доработать разрушение стены и реакцию зрителей
+
+Проверены 475 обновлённых кадров первого блока. Добавлены разлетающиеся секции стены, верхние ряды, раздельные движения ног и улыбки зрителей, глубже присед при опускании трибуны. Силуэты проверены по кадру 940. До повторной сборки готовый MP4 сохраняет версию 6b8d277.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-1.mp4 0 475
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-1.mp4
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/review/recheck.jpg 488 494 510 605 700 729 747 753 783 799 810 940
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

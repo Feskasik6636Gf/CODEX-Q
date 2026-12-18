@@ -264,7 +264,7 @@ void main(){
         float ray=pow(hash(vec2(floor(atan(d.y,d.x)*32.),3.)),6.);
         float value=dot(col,vec3(.23,.64,.13));
         float bgOnly=step(.517,texture(depth,v).r);
-        float tone=max(step(.52,value)*bgOnly,1.-step(.174+.236*ray,length(d)));
+        float tone=max(max(step(.416,value),1.-step(.209,v.y))*bgOnly,1.-step(.179+.213*ray,length(d)));
         col=mix(vec3(.043,.024,.101),vec3(1.,.939,.76),tone);
     }
     frag=vec4(mix(col,vec3(1.,.95,.84),flash),1.);

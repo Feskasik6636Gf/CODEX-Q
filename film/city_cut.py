@@ -30,6 +30,17 @@ def escape(s):
             else:
                 wallx={488:1.04,496:-1.7,518:4.8}[c]+u*(7 if c!=518 else 4.21)
                 rubble(s,wallx,-2.96)
+                if f<523:
+                    rng=Random(58)
+                    for j in range(24):
+                        t=(f-488)/35
+                        x0=(j%5-2)*1.52+2.715
+                        y0=(j//5-2)*1.327
+                        r=t*rng.uniform(1.2,5.)
+                        xx=x0+r*(x0-1.26)
+                        yy=y0*(1+r*.41)-t*t*3.86
+                        s.box(I,xx,yy,-1.12+.57*r,.561,.423,.22,
+                              ['6E7891','544B68','91849A','DA975A'][j%4],r*j*6,1)
                 if f<516:
                     t=(f-c)/18
                     dust(s,wallx,-.18,.29+t,n=52,power=1.59,z=-.96)
@@ -71,7 +82,9 @@ def escape(s):
                  face='Blink' if f in [602,603,630] else 'Base')
             if 627<=f<=634:
                 s.glow=(.54,.39,1.42*pulse((f-626)/9))
-        if f<609:dust(s,1.04,-1.49,(f-580)*.056+.17,49,1.57,z=-.57)
+        if f<609:
+            dust(s,1.04,-1.49,(f-580)*.056+.17,49,1.57,z=-.57)
+            s.flash=.18*pulse((f-587)/23)
     else:
         avenue(s,-u,1,1.12)
         s.water=0
@@ -119,6 +132,18 @@ def catch(s):
              lean=8-12*e,phase=f*.426,back=True,air=.241)
         return
     parking(s,-.26*f if c in (676,738) else .68*e)
+    if c in (694,714,725,749):
+        # The breach opens to two curved bands of the arena beyond the pavement.
+        for row in range(2):
+            for j in range(32):
+                x0=(j-14)*.331
+                if x0 < -4.12:continue
+                m=T(x0,3.141+.517*row-.021*x0*x0,-3.32)
+                s.box(m,0,0,0,.172,.278,.078,'25223D')
+                s.box(m,0,-.19,.097,.17,.022,.018,'A64241')
+                for h in range(3):
+                    s.box(m,h*.115-.121,.103*.7*(-1)**h,.097,.046,.056,.018,
+                          ['514477','647595','A96954','83B9DB','302B46'][(h*13+j+row)%5])
     if c==676:
         shelter(s,-.94-13*e,-.6,1.241)
         rubble(s,10.-5.27*e,-2.84)
@@ -150,16 +175,18 @@ def catch(s):
     else:
         x,y,w,py=curve(f,(779,108,43,16,34),(785,104,44,16,45),(790,102,46,16,55),
                           (795,100,49,16,67),(800,99,51,16,82),(804,99,51,16,85))
+        s.box(I,5.463,2.4,-3.547,5.106,4.964,.028,'564F6F',lit=2)
+        s.box(I,5.463,3.401-e*4,-3.375,5.171,.817,.042,'CF9354',7)
         platform(s,13,py-10.4*(1-e),1.528,-8+8*e,back=True)
         bend=.04+.86*e
-        lean=7+29*e
+        lean=7+38*e
         # Express the near hand in the leaning spine's coordinates.
         hx=(93-x)*1.115/w
         hy=(y-py)*1.115/w
         v=R(-lean)@np.array([hx,hy,0,1])
         pose=((-.842,.31-.841*e,v[0],v[1]+.864),(-.276,.11-.64*e,v[0]+.21,v[1]+.897))
-        play(s,'i',(x,y,w),pose,lean=lean,turn=-61,bend=bend,feet=[(104,99),(111,99)])
-        s.water=.093
+        play(s,'i',(x,y,w),pose,lean=lean,turn=-61,bend=bend,feet=[(104,99-6*e),(111,99-6*e)])
+        s.water=.13
 
 
 def electricity(s,q,amount):
@@ -232,11 +259,11 @@ def end_match(s):
             elif f==941:s.flash=.48
             x,y,w,lean=curve(f,(932,44,43,20,17),(936,51,53,21,26),(939,66,50,21,8),
                             (941,69,41,21,-24),(945,76,44,21,-31))
-            p=curve(f,(937,0),(941,1))[0]
+            p=curve(f,(937,0),(940,.967),(941,1))[0]
             pose=mix(release,strike,p)
             m=play(s,'i',(x,y,w),pose,lean=lean,turn=44,feet=[(30,119),(66,112)],bend=.42*(1-p))
             if f<943:
-                play(s,'v',(138-12*e+72*p,11-39*p,30-11*p),GUARD,lean=8,rot=-54*p,turn=-57,step=.75)
+                play(s,'v',(138-12*e+56*max(0.,f-940),11-21*max(0.,f-940),30-11*p),GUARD,lean=8,rot=-54*p,turn=-57,step=.75)
             if f<942:
                 electricity(s,m@T(pose[0][2],1+pose[0][3]),1.71+2*p)
             if f>=940:
@@ -274,10 +301,10 @@ def end_match(s):
                 s.flash=.54*max(0.,1-u*4)
         return
     if c==994:
-        stadium(s,118,2.41+u*.13,0,7.8)
+        stadium(s,122,2.41+u*.13,0,6.34)
         for j in range(9):
             d=j-4
-            m=T(2.124*d,3.224+.084*d**2+e*3.58,-7.)@R(-d*8+u*8)
+            m=T(2.124*d,2.976+.113*d**2+e*.518,-7.)@R(-d*8+u*8)
             s.box(m,0,0,0,1.004,1.31,.201,'474264',lit=1.)
             s.box(m,0,-1.196,.227,.942,.044,.049,'D5DCEE')
         for j in range(3):

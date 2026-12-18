@@ -53,11 +53,14 @@ def lightpole(s,x,y,k,angle):
         for j in range(2):
             s.box(m,-.675+i*.691,6.704+.58*j,.37,.284,.21,.086,'FFF8DF')
 
-def stands(s,x,y,k,a=0,close=False):
+def fidget(i,f):
+    return (f+i*31)%88>4
+
+def stands(s,x,y,k,a=0,close=False,banner=True):
     m=T(x,y,-1.4)@R(a)@S(k,k,.81)
     s.box(m,0,0,0,4.5,.22,.14,'3B3550')
     s.box(m,0,-.181,.23,4.53,.045,.04,'FFAE56')
-    if not close:s.text(m,'END ZONE    07',0,-.518,.28,3.39,.264)
+    if not close and banner:s.text(m,'END ZONE    07',0,-.518,.28,3.39,.264)
     hues=['713991','279A8C','D45F72','E38632','3D78B1','7656BD']
     for i in range(8 if close else 12):
         u=1 if close else .69
@@ -67,11 +70,15 @@ def stands(s,x,y,k,a=0,close=False):
         s.shape('sweater',b,0,0,0,.54,.712,.38,col,.04)
         s.ball(b,0,1.122,.01,.512,.477,.414,skin,.042)
         for d in (-1,1):
-            s.ball(b,d*.175,1.14,.472,.071,.07,.016,milk)
+            s.ball(b,d*.175,1.14,.512,.077,.064 if fidget(i,s.f) else .017,.022,milk)
+            s.ball(b,d*.175,1.14,.541,.035,.039,.014,ink)
+            stick(s,b,(d*.07,.41,.388),(d*.185,.175,.397),.018,milk,.001)
             stick(s,b,(d*.245,-.541,.139),(d*.32,-1.363,.65),.107,skin)
             s.ball(b,d*.32,-1.33,.76,.162,.101,.155,milk)
             stick(s,b,(d*.456,.401,.01),(d*.67,.61+.66*sin(s.f*.32+i),.22),.119,col)
         s.box(b,0,1.463,.42,.483,.061,.033,col)
+        if i%3==1:s.shape('hat',b,0,1.468,.047,.519,.214,.443,col,.05)
+        if i%3==2:stick(s,b,(-.372,.66,.579),(.439,-.511,.579),.062,'33304F',.014)
         s.ball(b,0,.91,.45,.093,.09+.043*sin(i+s.f*.4),.02,milk)
 
 def fight(s):

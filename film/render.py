@@ -11,6 +11,10 @@ def setup(f):
         if f<192: opening(frame)
         elif f<330: fight_beats(frame)
         else: pole(frame)
+    elif f<840:
+        from city_cut import escape, catch
+        if f<676:escape(frame)
+        else:catch(frame)
     elif f<1056:
         fight(frame)
     else:

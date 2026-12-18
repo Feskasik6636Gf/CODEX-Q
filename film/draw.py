@@ -105,9 +105,12 @@ vec3 dome(vec2 p){
         float d=1./(.47+r*.204);
         float X=x*d;
         float scuff=rand2(floor(vec2(X*15.,d*1223.)));
-        float light=.15*pow(abs(cos(x*.357)),8.);
+        float light=.087*pow(abs(cos(x*.357)),8.);
         c=mix(vec3(.16,.174,.262),vec3(.32,.45,.682),.65+.35*sin(x*.42));
-        c+=vec3(.77,.832,1.)*(light+.061*scuff+.062*sin(4.*d));
+        c+=vec3(.77,.832,1.)*(light+.089*scuff+.071*sin(4.*d));
+        float stripe = abs(length(vec2(X,d*13.-13.))-7.3);
+        if(stripe<.076)c+=vec3(.346,.386,.425);
+        c+=.033*rand2(floor(vec2(x*29.,r*62.)));
         c*=.65+.316*smoothstep(.0,.68,r);
         if(r<.125)c=mod(x*3.+r*4.,2.)<1.?vec3(.86,.755,.715):vec3(.448,.31,.329);
         if(abs(r-.3)<.015)c+=.23;
@@ -201,7 +204,7 @@ void main(){
     vec3 col=mix(mix(bot,top,v.y),layer.rgb,layer.a);
     if(texture(depth,v).r>.774){
         float beam=pow(abs(sin(v.x*16.+sin(t)*.47+v.y*.83)),25.);
-        col+=vec3(.12,.17,.29)*beam;
+        col+=vec3(.038,.052,.113)*beam;
         col+=.024*hash(floor(v*vec2(740.,410.)));
     }
     if(blur>.01 && layer.a>.99 && texture(depth,v).r>.55 && texture(depth,v).r<.77){
@@ -240,6 +243,30 @@ void main(){
     }
     if(v.y>=water && layer.a>.999 && texture(depth,v).r<.774)col=col*.68+aa*.08;
     col=col*(1.034-.278*dot(p,p))+.017*(hash(uv*281.)-.5);
+    float frame=floor(t*30.+.5);
+    // Light is graded by shot. Keep black line work on characters intact.
+    float bg=smoothstep(.495,.575,texture(depth,v).r);
+    if(frame<475.)col=(col-.31)*1.08+vec3(.305,.3,.33);
+    if(frame>=475.&&frame<676.)col+=vec3(.078,.079,.081)*(.4+.6*bg);
+    if(frame>=676.&&frame<840.)col+=vec3(.018,.03,.056)*(.5+.5*bg);
+    if(frame>=1122.&&frame<1156.)col+=vec3(.124,.017,.035)*(.4+.6*bg);
+    if(frame>=1156.&&frame<1205.)col+=vec3(.045,.01,.032);
+    if(frame>=1205.) {
+        vec3 warmth=vec3(.139,.094,.066);
+        if(frame>=1263.&&frame<1290.)warmth=vec3(.103,.059,.051);
+        if(frame>=1377.&&frame<1414.)warmth=vec3(.065,.032,.051);
+        if(frame>=1499.&&frame<1599.)warmth=vec3(.071,.056,.072);
+        if(frame>=1641.&&frame<1687.)warmth=vec3(.04,.05,.066);
+        col+=warmth*(.29+.84*bg)*smoothstep(.04,.22,max(col.r,col.g));
+    }
+    if(frame==940.){
+        vec2 d=(v-vec2(.567,.514))*vec2(1.78,1.);
+        float ray=pow(hash(vec2(floor(atan(d.y,d.x)*32.),3.)),6.);
+        float value=dot(col,vec3(.23,.64,.13));
+        float bgOnly=step(.517,texture(depth,v).r);
+        float tone=max(step(.52,value)*bgOnly,1.-step(.174+.236*ray,length(d)));
+        col=mix(vec3(.043,.024,.101),vec3(1.,.939,.76),tone);
+    }
     frag=vec4(mix(col,vec3(1.,.95,.84),flash),1.);
 }"""
 

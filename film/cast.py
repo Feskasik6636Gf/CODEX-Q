@@ -54,7 +54,9 @@ def head(s,q,who,face,hue):
         for i in range(4):
             s.shape('lock',q,-.38+i*.25,.468-.053*abs(2-i),-.065,.233,.271,.367,
                     ('7838B4','A679EC','8042BE','9D5CEC')[i],.082,-32+i*6)
-        s.shape('block',q,0,.235,.315,.54,.059,.182,'90E3F5',.043,6)
+        s.shape('block',q,0,.235,.315,.54,.046,.182,'A5E6FF',.043,6)
+        for j in range(3):
+            s.shape('tri',q,-.164+j*.284,.494,.184,.231,.326,.12,'8550CF',.062,-51)
         s.ball(q,.42,-.012,.236,.062,.086,.036,aqua,.10)
     elif who=='kid':
         s.shape('hat',q,0,.144,0,.575,.504,.582,'39C9CD',.054,-7)
@@ -72,9 +74,9 @@ def head(s,q,who,face,hue):
         s.shape('hat',q,0,.18,0,.539,.334,.52,hue,.039)
     for d in (-1,1):
         ang=15 if who=='v' else (-23 if who=='kid' else 6)
-        s.shape('lid',q,d*.202,.013,.449,.135,.059 if face!='Blink' else .012,.029,
-                aqua if who=='v' else milk,0,d*ang,0)
-    s.ball(q,0,-.199,.46,.119,.059 if face=='Talk' else .014,.018,
+        s.shape('lid',q,d*.202,.013,.449,.141,.042 if face!='Blink' else .012,.029,
+                'BAF5FF' if who=='v' else milk,0,d*ang,0)
+    s.ball(q,0,-.199,.46,.119,.052 if face=='Talk' else .014,.018,
            aqua if who=='v' else milk,0,2,0)
 
 def jar(s,m,scale=1):
@@ -143,6 +145,9 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
                 for d in (-1,1):
                     s.box(torso,.109*d,.3,.361,.017,.197,.018,milk,3*d)
                 s.box(torso,0,-.39,.361,.239,.012,.01,'43325B')
+                for d in (-1,1):
+                    s.box(torso,d*.191,-.266,.358,.012,.118,.012,'543085',d*26)
+                    s.box(torso,d*.108,.129,.381,.022,.038,.021,'EEE3D3')
     neck=body@T(.0,1.864,.01)@R(tilt)@Y(180 if back else turn)@X(pitch+2)
     head(s,neck,who,face,hue)
     if carry:

@@ -52,9 +52,10 @@ def opening(s):
                 shake(s,.41)
         else:
             a=(f-77)/21
-            bus(s,132,19,363,25,-44,-13)
+            # Near headlight and grille remain behind the raised palm.
+            vehicle(s,4.86,-5.87,5.61,19,True,-13,-8)
             p=curve(f,(77,69,34,49),(87,59,38,49),(95,59,40,51),(98,67,53,48))
-            play(s,'i',p,((-.71,-.444,-.716,-1.),(.97,.385,1.374,.989)),lean=-1,turn=23,
+            play(s,'i',p,((-.71,-.444,-.716,-1.),(.97,.385,1.374,.989)),lean=-1,turn=38,
                  tilt=3-11*a,gesture='right palm',z=2)
     elif f<134:
         t=(f-99)/20.
@@ -87,7 +88,7 @@ def opening(s):
         A=mix(IDLE,((.011,-.271,.542,.093),(.759,-.343,.878,.117)),lift)
         play(s,'i',h,A,turn=11,tilt=9*sin((f-174)*.192),pitch=13*lift,face='Blink' if f in [176,177,190] else 'Base')
         if f<167:
-            play(s,'v',(130+f-160,76+(f-160)*6,43),IDLE,turn=-36,back=True,z=7)
+            play(s,'v',(130+f-160,76+(f-160)*6,43),IDLE,turn=-45,back=False,z=7)
         if lift>.43:
             s.box(I,h[0]/12-8+1.322,4.5-h[1]/12.-1.44,6.,.376,.342,.333,'7D5A46',17,1)
 
@@ -115,7 +116,7 @@ def fight_beats(s):
     horizon=curve(f,(192,64),(210,67),(225,53),(232,72),(244,69),(256,68),
                   (257,-15),(265,0),(275,39),(290,38),(300,59),(311,38),(329,68))[0]
     stadium(s,horizon,.141*(f-192),r,18)
-    pit(s,2.679,-3.444 if f<257 else -2.85,1.82 if f<257 else 2.592)
+    pit(s,2.679,-3.444 if f<257 else -2.85,1.28 if f<257 else 1.744)
     # Six independent strikes, with a high feint and a low change of direction.
     hands=[(-1.107,.318,-1.78,.193),(-1.014,.202,-1.708,.024),
            (-.937,.739,-1.49,1.157),(-1.068,.121,-1.828,.068),
@@ -123,8 +124,10 @@ def fight_beats(s):
     u=max((pulse((f-start)/(end-start)),i) for i,(start,end) in enumerate(
          [(213,235),(238,257),(256,274),(269,282),(281,301),(298,320)]))
     p,idx=u
+    if idx in [0,1,3,4,5]:p=min(1.,p*1.28)
     attack=(hands[idx],(.636,-.55,.359,-.92))
     if idx in (1,4):attack=((-1.,-.529,-.58,-.852),(-.361,.48,-1.256,.509))
+    if f>=310:attack=((-1.271,.017,-2.108,.31),(.749,-.253,.193,.4))
     if f<211:attack=RUN
     poses=mix(GUARD,attack,p) if f>=211 else mix(RUN,GUARD,(f-197)/10)
     dodge=mix(IDLE,((-.69,-.42,-.56,-.98),(.94,-.29,1.354,.012)),p)
@@ -176,10 +179,10 @@ def pole(s):
             fade=min(1,max(0,(f-412)/22))
             hx,hy,_=vec(x+w*.576,y+w*.421+fade*2.695*w)
             tip=(hx-.39,hy-.12,4)
-            radius=.084*d/12.
+            radius=.154*d/12.
             stick(s,I,(ax+1.03,ay-.31-2.373*fade,3),tip,radius,'928BB0')
             stick(s,I,tip,(hx-1.65,hy-2.121,3.94),radius,'8886A4')
-            lamp=anchor(14 if f<397 else (130 if f<422 else 79),84,-2)
+            lamp=anchor(14 if f<397 else (121 if f<422 else 80),91,-2)@S(1.816 if 397<=f<422 else 1.221)
             for xx in [-.662,0,.662]:
                 for yy in [-.293,.293]:
                     s.box(lamp,xx,yy,-.61,.341,.34,.117,'252139')
@@ -190,9 +193,9 @@ def pole(s):
     else:
         stadium(s,49.,f*.217,-9)
         if f<456:
-            play(s,'v',(95,44,78),GUARD,turn=-14,face='Talk')
+            play(s,'v',(95,47,73),IDLE,turn=-14,face='Base')
         else:
             t=curve(f,(456,96,17,69,205,16,99),(463,98,21,46,172,22,65),(466,88,32,22,113,28,24),(474,59,39,20,99,26,24))
-            play(s,'i',t,GUARD,lean=16,turn=16,air=.833)
-            play(s,'v',t[3:],CROSS,lean=17,turn=-29,step=1.,z=4)
+            play(s,'i',t,IDLE,lean=16,turn=16,air=.833)
+            play(s,'v',t[3:],((-.989,.17,-1.458,.43),(-.103,-.32,-.57,-.17)),lean=17,turn=-29,step=1.,z=4)
             s.fx=.36

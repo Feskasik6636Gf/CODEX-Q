@@ -656,3 +656,14 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Поставить магазин, самокат, остановку грузовика и финальный разговор
+
+Кадры 1056–1799 поставлены, ранний блок рендерится. Сопоставлены 45 ракурсов второго блока с теми же номерами исходника. Нужны правки контакта ладони с рукавом, положения транспорта относительно дороги, масштаба кассы и жестов в диалоге. Пробные и исходные планы в film/rescue-study.jpg и film/rescue-source.jpg.
+
+```sh
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -i /workspace/scratch/minute.rgb -vf "select='eq(n,1056)+eq(n,1060)+eq(n,1066)+eq(n,1074)+eq(n,1098)+eq(n,1118)+eq(n,1122)+eq(n,1149)+eq(n,1156)+eq(n,1186)+eq(n,1205)+eq(n,1232)+eq(n,1263)+eq(n,1289)+eq(n,1291)+eq(n,1319)+eq(n,1321)+eq(n,1340)+eq(n,1369)+eq(n,1377)+eq(n,1398)+eq(n,1414)+eq(n,1440)+eq(n,1454)+eq(n,1456)+eq(n,1467)+eq(n,1499)+eq(n,1517)+eq(n,1524)+eq(n,1538)+eq(n,1548)+eq(n,1560)+eq(n,1585)+eq(n,1599)+eq(n,1620)+eq(n,1641)+eq(n,1650)+eq(n,1664)+eq(n,1687)+eq(n,1700)+eq(n,1730)+eq(n,1754)+eq(n,1779)+eq(n,1795)+eq(n,1799)',scale=192:-2,tile=6x8" -frames:v 1 -q:v 2 film/rescue-source.jpg
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/rescue-study.jpg 1056 1060 1066 1074 1098 1118 1122 1149 1156 1186 1205 1232 1263 1289 1291 1319 1321 1340 1369 1377 1398 1414 1440 1454 1456 1467 1499 1517 1524 1538 1548 1560 1585 1599 1620 1641 1650 1664 1687 1700 1730 1754 1779 1795 1799
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

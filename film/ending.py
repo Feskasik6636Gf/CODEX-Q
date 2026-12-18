@@ -68,7 +68,7 @@ def dent(s,x,y,k,buckle):
     m=anchor(x,y,-1.4)@S(k,k,1.)
     s.box(m,-.678,0,0,1.803,1.051,.16,'07799C')
     s.box(m,-.653,.461,.21,1.699,.072,.061,'FFF2BC',-9)
-    s.box(m,0,-.034,.38,.713,.384,.034,'26213A',-5)
+    s.box(m,0,-.034,.38,.713,.384,.034,'13142E',-5)
     s.box(m,-.849,-.113,.55,.129,.161,.014,'FFF1D1')
     # Compress the bars at the finger, leaving the outside edges on their mounts.
     for j in range(4):
@@ -77,10 +77,10 @@ def dent(s,x,y,k,buckle):
             for i in range(1,6):
                 t=.121*i*d
                 r=(t,.224-j*.17-.106*t-.142*buckle*(1.-np.exp(-9*t*t)),.45)
-                stick(s,m,p,r,.016,'506289',0)
+                stick(s,m,p,r,.019,'435A84',0)
                 p=r
-    s.shape('block',m,-.046,-.027,.62,.126,.126,.055,'FFF1C2',.031)
-    s.shape('block',m,-.026,-.027,.713,.068,.071,.042,'148899',.06)
+    s.shape('block',m,-.046,-.027,.62,.126,.126,.055,'FFF1C2',.031,shade=0)
+    s.shape('block',m,-.026,-.027,.713,.068,.071,.042,'148899',.06,shade=0)
 
 def stop(s):
     f=s.f
@@ -91,6 +91,7 @@ def stop(s):
     avenue(s,-.169+1.52*u,-.51 if c<1499 else .667,1.35)
     s.water=0
     s.blur=2.114
+    if c in (1414,1449,1456,1599):produce_shop(s,-1.763+.39*e,1.285,-.13,-4)
     if c==1414:
         x,y,w,arm,rolloff=curve(f,(1414,96,37,29,0,0),(1420,97,42,31,.1,0),
             (1425,95,46,32,.46,8),(1432,99,57,36,1,24),(1440,98,60,39,.77,12),
@@ -122,12 +123,12 @@ def stop(s):
         s.water=.139*(1-e)
     elif c==1524:
         play(s,'sage',(193,26,75),turn=-10,tilt=-7)
-        roll(s,-182+148*e,170,10.203,0,0)
+        roll(s,-194+178*e,173,10.203,0,-4)
         elder_hand(s,*vec(84+3*e,54)[:2],-6,6.937)
     elif c==1538:
         x,y,k=curve(f,(1538,93,49,12.5),(1542,85,48,12.1),(1555,85,51,11.309),(1564,78,52,8.75))
         dent(s,x,y,k,1-(1-u)**8)
-        elder_hand(s,*vec(x,y+2)[:2],-2+1.5*sin(f*.731),7.202-1.533*e)
+        elder_hand(s,*vec(x+2,y+5)[:2],-1+1.5*sin(f*.731),8.328-1.533*e)
         if f<1544:
             dust(s,-.574,.049,.081+u*2.122,23,.847,True,16)
             s.glow=(.454,.54,1.417*(1-u*5))
@@ -138,13 +139,24 @@ def stop(s):
             (1570,64,44,6.7,141,34,52,232,13,56),(1575,57,41,5.421,109,32,41,214,11,48),
             (1580,55,40,4.63,101,32,36,191,11,46),(1585,54,42,3.28,95,39,30,157,18,34),
             (1591,50,39,3.01,80,39,21,126,25,25),(1598,57,38,2.869,81,37,16,109,26,18))
-        roll(s,tx-1.125*k*12,ty+.993*k*12,k,31,0)
-        m=play(s,'sage',(x,y,w),IDLE,turn=-18,tilt=-4,z=5)
+        # Keep the grille emblem on the fingertip through the reverse dolly.
+        yaw=41
+        grille=Y(yaw)@T(0,.948,2.074)
+        roll(s,tx-grille[0,3]*k*12,ty+grille[1,3]*k*12,k,yaw,0)
+        if f<1586:
+            # Raking angle of the four bars, seen at the bent corner of the cab.
+            panel=anchor(tx,ty,3.992)@S(k,k,.521)@Y(yaw)
+            s.box(panel,0,-.101,.04,.661,.39,.071,'17182C')
+            for jj in range(4):
+                s.box(panel,0,.145-.159*jj,.144,.625,.019,.038,'466286',5-jj*3)
+            s.shape('block',panel,-.036,0,.221,.119,.101,.035,'FFF1BC',.022,shade=0)
+            s.box(panel,-.031,0,.263,.052,.065,.021,'057997')
+        m=play(s,'sage',(x,y,w),IDLE,turn=-18,tilt=-4,z=5,hidden_arm=0)
         a=m@T(-.39,.986,.139)
         fingertip=vec(tx,ty,9)
         cuff=vec(tx+w*.46,ty+w*.061,9)
         stick(s,I,(*a[:2,3],7),cuff,w/77.,'F2E3B6',.039)
-        fist(s,I,fingertip[0]+w*.033,fingertip[1]-.027,10,'point',w/13.5,2)
+        fist(s,I,fingertip[0]+w*.036,fingertip[1]-.069,10,'point',w/13.5,2)
         play(s,'i',(hx,hy,hw),IDLE,turn=-21,carry=True,z=3,phase=.379*f)
         if f>=1590:scooter(s,224-6*(f-1590),54,11,-31)
         s.water=.141*e if c==1585 else 0.
@@ -189,8 +201,9 @@ def goodbye(s):
         shoes(s,f)
         return
     avenue(s,.992+u*.448,-.12,1.179)
-    s.blur=2.78
+    s.blur=3.06
     s.water=0.
+    if c in (1599,1620,1687,1730,1795):produce_shop(s,-2.811+1.14*u,1.477,.084,-.73)
     if c==1599:
         roll(s,-65,104,4.632)
         x,y,hx,hy,ex,ey=curve(f,(1599,85,46,101,75,102,88),(1603,89,48,109,57,104,69),
@@ -207,10 +220,10 @@ def goodbye(s):
                     (1633,101,29,82,43),(1636,96,32,80,54),(1640,94,77,77,86))
         pat(s,'sage',(59+e*4,39+3*e,37),(hx,hy),(ex,ey),19,-7,3)
     elif c==1641:
-        roll(s,-56,129,8.238)
+        roll(s,-14,129,8.238)
         play(s,'i',(178-3*u,36,57),turn=-19,tilt=4*sin(f*.161),face='Blink' if f in (1668,1669) else 'Base')
         play(s,'sage',(70-15*e,63+4*sin(f*.184),57),turn=14,tilt=4*sin(f*.257),
-             face='Talk' if sin(u*25)>-.2 else 'Base',z=3)
+             face='Talk' if sin(u*25)>-.2 else 'Base',z=7)
         words=['YO'] if f<1646 else (['YOU'] if f<1650 else ["YOU DIDN'T"])
         if f>=1661:words.append('RUN.')
         sign(s,1.796,2.553,words,2.807,1.247)
@@ -222,7 +235,7 @@ def goodbye(s):
         hx,hy,a,t=curve(f,(1687,67,107,-12,0),(1695,108,65,-17,0),(1699,125,50,0,0),
                    (1704,x,y-w*.696,2,.11),(1712,120,43,-1,1.29),(1718,120,44,0,2.76),
                    (1720,120,42,0,3.7),(1725,110,47,14,4.2),(1729,106,44,17,4.4))
-        stick(s,I,vec(149,47,6),vec(x-w*.29,y,7),.857,'B50F30',.085)
+        stick(s,I,vec(149,47,6),vec(x-w*.27,y,7),.767,'B50F30',.085)
         if f<1699:
             pickles(s,(x,y),w)
             # Approach with the palm open before it wraps around the lid.

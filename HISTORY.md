@@ -1013,3 +1013,15 @@ ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json f
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить проезд у магазина и уточнить крупные планы развязки
+
+Проверен третий блок из 359 кадров. Ракурс грузовика при отъезде привязан к центру эмблемы. По 20 пробным кадрам скорректированы рукав, положение пальца и глубина лица прохожего перед кабиной.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-3.mp4 1055 1414
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-3.mp4
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/review/hand-test.jpg 1425 1456 1528 1536 1545 1565 1570 1575 1580 1585 1590 1596 1606 1630 1665 1705 1725 1746 1758 1799
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

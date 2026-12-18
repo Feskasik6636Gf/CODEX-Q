@@ -677,3 +677,16 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить 35,2 секунды и проверить сорок планов до магазина
+
+Первый блок film/arena.mp4 содержит 1056 кадров H.264, 1280×720, 30 fps. При сравнении готовых кадров заметны отражение на крупном плане, слабый контакт со стойкой прожектора и недостаточный разлёт фрагментов. На второй части рендер продолжается.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/arena.mp4 0 1056
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration -of json film/arena.mp4
+ffmpeg -v error -y -threads 2 -i film/arena.mp4 -vf "select='eq(n,0)+eq(n,17)+eq(n,33)+eq(n,58)+eq(n,66)+eq(n,96)+eq(n,112)+eq(n,136)+eq(n,143)+eq(n,162)+eq(n,176)+eq(n,204)+eq(n,237)+eq(n,280)+eq(n,322)+eq(n,350)+eq(n,373)+eq(n,396)+eq(n,420)+eq(n,452)+eq(n,466)+eq(n,482)+eq(n,506)+eq(n,544)+eq(n,576)+eq(n,584)+eq(n,608)+eq(n,632)+eq(n,658)+eq(n,703)+eq(n,729)+eq(n,758)+eq(n,786)+eq(n,825)+eq(n,865)+eq(n,903)+eq(n,934)+eq(n,954)+eq(n,982)+eq(n,1053)',scale=252:-2:flags=lanczos,tile=4x10" -frames:v 1 -q:v 2 film/first-pass.jpg
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/street.mp4 1056 1800
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

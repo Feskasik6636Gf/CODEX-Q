@@ -835,3 +835,24 @@ ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Настроить красную палитру, проекцию трибун и опорные точки анимации
+
+Шапка и худи перекрашены по замерам из ролика, сохранены бирка и асимметричный силуэт Искры. Введена привязка позы по центру головы с обратным расчётом положения таза. Стадион получает перспективные ряды, подсветку, места зрителей и отражения через процедурный шейдер. Первый тест виден в film/review/lighting.png. После него уточнены пальцы и кеды.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 - <<'PY'
+import sys
+sys.path.insert(0,'film')
+from blocking import *
+v=Screen(800,450)
+s=Frame(5)
+stadium(s,72,0,4)
+play(s,'i',(64,29,23),GUARD,-5,22)
+play(s,'v',(128,24,23),STRIKE,15,-27)
+with open('/workspace/scratch/check.ppm','wb') as f:f.write(b'P6 800 450 255\n'+v.render(s))
+PY
+ffmpeg -v error -y -i /workspace/scratch/check.ppm film/review/lighting.png
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

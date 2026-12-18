@@ -5,10 +5,10 @@ from math import atan2, degrees, pi, hypot, sqrt
 skin='362B41'
 ink='19142C'
 milk='FFF2D7'
-violet='673FD1'
+violet='C01132'
 aqua='62EBF1'
 red='CD2747'
-plum='8825C7'
+plum='7F1CC1'
 IDLE=((-.69,-.49,-.82,-1.09),(.69,-.49,.82,-1.09))
 GUARD=((-1.,-.35,-.86,.32),(.42,-.44,-.06,.1))
 STRIKE=((-1.09,.06,-1.79,.09),(.73,-.5,.08,-.45))
@@ -35,29 +35,34 @@ def fist(s,m,x,y,z,gesture='fist',size=1,a=0):
     if gesture=='open':
         s.mesh('palm',q@R(177)@T(0,.12,0),'FFFFFF',-1)
         return
-    s.shape('block',q,0,0,0,.148,.144,.118,skin,.13)
+    s.shape('sweater',q,.018,-.005,0,.139,.153,.109,skin,.131)
     for j in range(4):
         d=.42 if j==0 and gesture=='point' else .087
-        stick(s,q,(-.088,.093-.059*j,.098),(-.026-d,.093-.059*j,.101),.032,skin,.006)
-    stick(s,q,(.082,.04,.11),(-.026,.108,.13),.046,skin,.007)
+        stick(s,q,(.054,.098-.062*j,.11),(-.026-d,.105-.064*j,.109),.033,skin,.006)
+        s.box(q,-.023,.119-.064*j,.138,.067,.004,.004,'655570',3)
+    stick(s,q,(.087,-.046,.13),(.028,.082,.144),.05,skin,.011)
 
 def head(s,q,who,face,hue):
     if who=='i':
         s.mesh('cap',q,'FFFFFF',-1)
+        s.ball(q,-.128,.362,.451,.036,.097,.02,'DD3448',0,-39,0)
         s.mesh(face,q,'FFFFFF',0,0)
         return
     s.ball(q,0,0,0,.512,.491,.48,skin,.051)
     if who=='v':
-        s.ball(q,0,.29,-.03,.555,.335,.493,'45247C',.047)
+        s.ball(q,0,.29,-.03,.555,.282,.493,'4C2A80',.047)
         for i in range(4):
-            s.shape('lock',q,-.38+i*.25,.562-.05*abs(2-i),-.065,.26,.34,.39,
+            s.shape('lock',q,-.38+i*.25,.468-.053*abs(2-i),-.065,.233,.271,.367,
                     ('7838B4','A679EC','8042BE','9D5CEC')[i],.082,-32+i*6)
-        s.shape('block',q,0,.235,.315,.54,.074,.182,'80DCEE',.043,-5)
+        s.shape('block',q,0,.235,.315,.54,.059,.182,'90E3F5',.043,6)
         s.ball(q,.42,-.012,.236,.062,.086,.036,aqua,.10)
     elif who=='kid':
         s.shape('hat',q,0,.144,0,.575,.504,.582,'39C9CD',.054,-7)
         s.ball(q,-.19,.326,.50,.112,.112,.022,milk,.1)
-        s.text(q,'07',-.19,.325,.53,.075,.047,'E68634')
+        for j in range(3):
+            s.box(q,-.19,.325,.53,.016,.068,.007,'E68634',60*j)
+        s.box(q,0,.129,.45,.543,.014,.03,'144652',-6)
+        s.box(q,.165,.39,.56,.009,.206,.009,'16999F',8)
     elif who=='sage':
         for d in (-1,1):
             s.shape('lock',q,d*.517,.12,-.04,.123,.28,.249,'ECE2DC',.164,-d*47)
@@ -90,7 +95,7 @@ def bag(s,q):
     s.ball(q,0,-.034,.246,.114,.059,.018,'488953',0,39)
 
 def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
-          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False):
+          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False,feet_xy=None,pitch=0,hand_angle=0):
     # Actor origin is between the soles. Local positive Y runs up the spine.
     q=T(x,y,z)@R(rot)@S(k,k,min(k,2.3))
     coat={'i':violet,'v':plum,'kid':'E9B832','sage':'EEE0B6'}.get(who,hue)
@@ -103,6 +108,8 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
         fx=d*(.308+.49*step)+air*(.44 if d==1 else -.19)
         fy=.155+raise_by+air*(.22 if d==-1 else .58)
         feet.append((fx,fy,.13*d))
+    if feet_xy is not None:
+        feet=[(fx,fy,.13*d) for d,(fx,fy) in zip((-1,1),feet_xy)]
     root=1.847-bend-.056*abs(step)-.079*air
     for d,(fx,fy,fz) in zip((-1,1),feet):
         hx=.269*d
@@ -114,10 +121,10 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
         stick(s,q,knee,(fx,fy,fz),.111,'282439',.022)
         a=Y(turn+d*18)
         boot=q@T(fx,fy-.024,fz+.07)@a@R(-air*18.)
-        if who=='i':
+        if who in ('i','v','kid'):
             s.mesh('sneaker',boot,'FFFFFF',-1.)
         else:
-            s.shape('sweater',boot,0.,0.,.051,.181,.119,.31,
+            s.shape('sweater',boot,0.,0.,.051,.211,.119,.31,
                     '2B796E' if who=='sage' else milk,.082)
             s.shape('sweater',boot,0.,-.079,.064,.189,.045,.33,'C3A476',.024)
     body=q@T(0,root,0)@R(lean)
@@ -136,7 +143,7 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
                 for d in (-1,1):
                     s.box(torso,.109*d,.3,.361,.017,.197,.018,milk,3*d)
                 s.box(torso,0,-.39,.361,.239,.012,.01,'43325B')
-    neck=body@T(.0,1.864,.01)@R(tilt)@Y(180 if back else turn)@X(2)
+    neck=body@T(.0,1.864,.01)@R(tilt)@Y(180 if back else turn)@X(pitch+2)
     head(s,neck,who,face,hue)
     if carry:
         jar(s,body@T(.191,.236,.613))
@@ -153,11 +160,12 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
         mode=gesture if j==0 else ''
         if gesture=='right palm':
             mode='open' if j==1 else ''
+        if gesture=='left up':mode='open' if j==0 else ''
         if who=='sage' and j==1:
             mode=''
-        fist(s,a,wx,wy,wz+.103,mode,.991,(-12 if mode=='point' else 0))
+        fist(s,a,wx,wy,wz+.103,mode,1.055,(-12 if mode=='point' else hand_angle))
     if who=='kid':
-        stick(s,q,(-.725,.138,.71),(-.725,2.536,.71),.038,'76C7C4')
+        stick(s,q,(-.725,.138,.71),(-.725,2.536,.71),.041,'76C7C4')
         stick(s,q,(-1.1,2.46,.718),(-.32,2.46,.718),.043,ink)
         stick(s,q,(-.689,.141,.32),(.728,.141,.32),.073,'DD9A41')
         for u in [-.683,.705]:

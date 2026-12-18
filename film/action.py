@@ -31,7 +31,7 @@ def sign(s,x,y,lines,w=3.61,h=1.07):
     m=T(x,y,15)
     s.ball(m,0,0,0,w,h,.14,'1B1126',0,0,0)
     s.ball(m,0,0,.16,w-.064,h-.06,.13,'FFF8EF',0,0,0)
-    s.shape('tri',m,w*.5,-h,.11,.233,.498,.091,'FFF8EF',0,152,0)
+    s.shape('tri',m,w*(.5 if s.f<1641 else -.5),-h,.11,.233,.498,.091,'FFF8EF',0,152 if s.f<1641 else -152,0)
     for j,text in enumerate(lines):
         s.text(m,text,0,.28*(len(lines)-1)-.55*j,.44,min(w*.843,.174*len(text)),.211,'24162E',2)
 

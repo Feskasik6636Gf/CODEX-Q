@@ -95,7 +95,7 @@ def bag(s,q):
     s.ball(q,0,-.034,.246,.114,.059,.018,'488953',0,39)
 
 def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
-          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False,feet_xy=None,pitch=0,hand_angle=0,scooter_front=False):
+          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False,feet_xy=None,pitch=0,hand_angle=0,scooter_front=False,hidden_arm=None):
     # Actor origin is between the soles. Local positive Y runs up the spine.
     q=T(x,y,z)@R(rot)@S(k,k,min(k,2.3))
     coat={'i':violet,'v':plum,'kid':'E9B832','sage':'EEE0B6'}.get(who,hue)
@@ -150,6 +150,7 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
     if who=='sage':
         bag(s,body@T(.42,.59,.57))
     for j,(d,(ex,ey,wx,wy)) in enumerate(zip((-1,1),pose)):
+        if j==hidden_arm:continue
         if carry and j==1 and wy<0:
             ex,ey,wx,wy=.707,-.553,.356,-.834
         a=body@T(0,1.,0)

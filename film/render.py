@@ -26,8 +26,8 @@ def setup(f):
         from ending import stop
         stop(frame)
     else:
-        from rescue import rescue
-        rescue(frame)
+        from ending import goodbye
+        goodbye(frame)
     return frame
 
 def run():

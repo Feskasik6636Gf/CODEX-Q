@@ -148,3 +148,101 @@ def stop(s):
         play(s,'i',(hx,hy,hw),IDLE,turn=-21,carry=True,z=3,phase=.379*f)
         if f>=1590:scooter(s,224-6*(f-1590),54,11,-31)
         s.water=.141*e if c==1585 else 0.
+
+
+def pat(s,who,pos,contact,elbow,turn,lean,tilt,carry=False):
+    # Convert screen-space elbow and contact points into the shoulder frame.
+    k=pos[2]/(13.38 if who=='i' else 13.02)
+    def local(p):
+        a=R(-lean)@np.array([(p[0]-pos[0])/(12*k),(pos[1]-p[1])/(12*k),0,1])
+        return (a[0],a[1]+.864)
+    pose=(IDLE[0],(*local(elbow),*local(contact)))
+    play(s,who,pos,pose,turn=turn,lean=lean,tilt=tilt,z=6,carry=carry)
+    # Visible fingertips articulate over the fabric of the hat.
+    q=anchor(*contact,8.74)@R(19-24*sin(s.f*.33))@S(k,k,1)
+    for j in range(4):
+        stick(s,q,(.021,.049-.05*j,0),(.297-j*.019,.034-.054*j,.04),.037,skin,.009)
+
+def unscrew(s,centre,w,lid,shoulder,size):
+    x,y,a,t=lid
+    pickles(s,centre,w,lid=lid)
+    q=anchor(x-w*.29,y-w*.178,10)@R(a-21)@S(size,size,1.92)
+    palm=(q@T(-.023,.048))[:2,3]
+    start=vec(*shoulder,9.614)
+    end=(palm[0],palm[1],9.794)
+    stick(s,I,start,end,.182*size,'E9DCAD',.036)
+    stick(s,q,(-.247,-.021,.053),(-.174,.016,.166),.163,'1B726A',.024)
+    s.shape('sweater',q,0,0,.27,.164,.137,.117,skin,.098)
+    for j in range(4):
+        h=.116-j*.057
+        a=(.067,h,.298)
+        b=(.262-.026*j,h+.022,.378)
+        p=(.327-.032*j,h-.037-.052*sin(t),.48)
+        stick(s,q,a,b,.037,skin,.006)
+        stick(s,q,b,p,.037,skin,.006)
+    stick(s,q,(.053,-.043,.438),(.188,-.146,.451),.051,skin,.007)
+
+def goodbye(s):
+    f=s.f
+    c,u,e=at(f,[1599,1620,1641,1687,1730,1754,1795,1800])
+    if c==1754:
+        shoes(s,f)
+        return
+    avenue(s,.992+u*.448,-.12,1.179)
+    s.blur=2.78
+    s.water=0.
+    if c==1599:
+        roll(s,-65,104,4.632)
+        x,y,hx,hy,ex,ey=curve(f,(1599,85,46,101,75,102,88),(1603,89,48,109,57,104,69),
+            (1606,91,47,124,44,109,56),(1611,91,45,128,49,109,54),
+            (1616,87,46,127,44,106,58),(1619,86,45,122,49,106,60))
+        scooter(s,140,56+3.23*sin(f*.51),28,-17,z=2)
+        pat(s,'i',(x,y,34),(hx,hy),(ex,ey),24,-13,-17,True)
+    elif c==1620:
+        roll(s,-48,97,4.758)
+        x,y,w,tilt=curve(f,(1620,144,33,42,-8),(1624,132,38,43,2),
+                     (1629,118,48,43,11),(1635,116,49,44,12),(1640,125,42,44,9))
+        play(s,'i',(x,y,w),IDLE,turn=-11,tilt=tilt,carry=True,z=1,face='Blink' if 1625<f<1637 else 'Base')
+        hx,hy,ex,ey=curve(f,(1620,98,52,84,65),(1624,106,21,89,42),(1628,108,26,87,48),
+                    (1633,101,29,82,43),(1636,96,32,80,54),(1640,94,77,77,86))
+        pat(s,'sage',(59+e*4,39+3*e,37),(hx,hy),(ex,ey),19,-7,3)
+    elif c==1641:
+        roll(s,-56,129,8.238)
+        play(s,'i',(178-3*u,36,57),turn=-19,tilt=4*sin(f*.161),face='Blink' if f in (1668,1669) else 'Base')
+        play(s,'sage',(70-15*e,63+4*sin(f*.184),57),turn=14,tilt=4*sin(f*.257),
+             face='Talk' if sin(u*25)>-.2 else 'Base',z=3)
+        words=['YO'] if f<1646 else (['YOU'] if f<1650 else ["YOU DIDN'T"])
+        if f>=1661:words.append('RUN.')
+        sign(s,1.796,2.553,words,2.807,1.247)
+    elif c==1687:
+        play(s,'i',(155,-32,82),IDLE,turn=-18,z=2,hidden_arm=0)
+        play(s,'sage',(21,1,74),IDLE,turn=24,z=3,hidden_arm=1)
+        x,y,w=curve(f,(1687,145,82,33),(1696,130,73,34),(1706,120,71,39),
+                    (1719,120,71,41),(1725,123,92,43),(1729,123,98,43))
+        hx,hy,a,t=curve(f,(1687,67,107,-12,0),(1695,108,65,-17,0),(1699,125,50,0,0),
+                   (1704,x,y-w*.696,2,.11),(1712,120,43,-1,1.29),(1718,120,44,0,2.76),
+                   (1720,120,42,0,3.7),(1725,110,47,14,4.2),(1729,106,44,17,4.4))
+        stick(s,I,vec(149,47,6),vec(x-w*.29,y,7),.857,'B50F30',.085)
+        if f<1699:
+            pickles(s,(x,y),w)
+            # Approach with the palm open before it wraps around the lid.
+            m=anchor(hx,hy,11)@R(-18)@S(5.279,5.279,2.)
+            stick(s,m,(-1.36,-.875,.1),(-.389,-.08,.13),.218,'F0DFB4',.017)
+            fist(s,m,-.223,.021,.291,'open',1.418,-103)
+        else:
+            unscrew(s,(x,y),w,(hx,hy,a,t),(0,81),5.79)
+    elif c==1730:
+        roll(s,-65,109,4.654)
+        play(s,'i',(119-4*e,26+3*e,39),IDLE,turn=-19,tilt=12-4*e,z=2,hidden_arm=0)
+        play(s,'sage',(67,52+4*e,33),IDLE,turn=20,tilt=6,face='Talk' if u<.6 else 'Base',z=3,hidden_arm=1)
+        x,y,hx,hy=curve(f,(1730,110,86,102,63),(1736,110,85,101,64),
+           (1742,109,81,102,66),(1747,108,79,97,77),(1753,108,77,93,87))
+        stick(s,I,vec(102,54,7),vec(x-6,y,7),.514,'B50F30',.042)
+        unscrew(s,(x,y),18,(hx,hy,9-12*e,4+u),(54,79),2.857)
+    elif c==1795:
+        s.blur=1.04
+        s.water=.179
+        roll(s,4,81,2.57,63)
+        play(s,'i',(102,26,15),IDLE,turn=-23,carry=True)
+        play(s,'sage',(106+6*e,39,13),IDLE,turn=27,phase=1.2*u,z=5)
+        scooter(s,154,43,11,-26)

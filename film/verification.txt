@@ -1,5 +1,5 @@
 1280x720 H.264, 1800 frames @ 30 fps, stereo AAC 44100 Hz, both tracks 0.000–60.000
-Bytes: 93018953
+Bytes: 96918661
 All 1800 video PTS verified at n/30 s, including segment boundaries
  0.08s    lag   0 samples    correlation 0.999992
 10.00s    lag   0 samples    correlation 0.999916
@@ -9,5 +9,5 @@ All 1800 video PTS verified at n/30 s, including segment boundaries
 59.20s    lag   0 samples    correlation 0.999971
 Decoded RGB luminance samples: 1800
 Adjacent exact repeats at reduced size: 0
-Darkest, brightest frame means: 43.75861111111111 217.9767361111111
-d13da2c4457f7cf2379596220291c0182bf27fc02ccaa6e50de24a179129ac54  renders/Iskra-60s.mp4
+Darkest, brightest frame means: 46.81368055555556 162.49680555555557
+b3fbac3ee3988be37fd0c411c5f7c2884dbd3490ca9cef1d4a0c4582fa0ed5b0  renders/Iskra-60s.mp4

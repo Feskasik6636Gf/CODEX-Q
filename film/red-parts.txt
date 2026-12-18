@@ -1,0 +1,9 @@
+ffconcat version 1.0
+file 'red-1.mp4'
+duration 15.833333
+file 'red-2.mp4'
+duration 19.333334
+file 'red-3.mp4'
+duration 11.966666
+file 'red-4.mp4'
+duration 12.866667

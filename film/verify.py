@@ -27,6 +27,13 @@ for item in [vid,aud,probe['format']]:
     assert float(item['start_time']) == 0 and abs(float(item['duration'])-60)<.00001
 print('1280x720 H.264, 1800 frames @ 30 fps, stereo AAC 44100 Hz, both tracks 0.000–60.000')
 print('Bytes:',probe['format']['size'])
+timestamps = json.loads(read('ffprobe', '-v', 'error', '-select_streams', 'v:0',
+                             '-show_packets', '-show_entries', 'packet=pts', '-of', 'json', film))
+num, den = map(int, vid['time_base'].split('/'))
+pts = sorted(int(p['pts']) for p in timestamps['packets'])
+assert len(pts) == 1800
+assert all(v*num*30 == n*den for n,v in enumerate(pts))
+print('All 1800 video PTS verified at n/30 s, including segment boundaries')
 first = audio(master)
 second = audio(film)
 assert len(first)==len(second)==2646000

@@ -933,3 +933,17 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить финальные 386 кадров и точный порядок сборки
+
+Четвёртая часть проверена ffprobe, 386 кадров. Размер четырёх видео 91 059 904 байта. В скрипте сборки заданы длительности с точностью до микросекунд, в verify.py проверяются все PTS. Подготовлен расчёт ошибок на выборке 6 кадров/с.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-4.mp4 1414 1800
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-4.mp4
+du -bc film/red-*.mp4
+sh -n film/assemble.sh
+python3 -m py_compile film/verify.py
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

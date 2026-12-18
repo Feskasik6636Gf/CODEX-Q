@@ -736,3 +736,15 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Измерить синхронизацию и сопоставить 16 пар кадров первой сборки
+
+Контрольная сборка c0dc1af прошла декодирование всех 1800 кадров, повторов при проверке на 160×90 не найдено. На шести отрезках сдвиг AAC относительно исходника нулевой, корреляция от 0,999886. На сопоставлении film/comparison-v1.jpg видны различия крупности, контакта пальца с решёткой, захвата трибуны и наклона стойки.
+
+```sh
+python3 film/verify.py
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
+cp renders/compare-60s.jpg film/comparison-v1.jpg
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

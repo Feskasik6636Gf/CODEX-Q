@@ -139,10 +139,12 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
     neck=body@T(.0,1.864,.01)@R(tilt)@Y(180 if back else turn)@X(2)
     head(s,neck,who,face,hue)
     if carry:
-        jar(s,body@T(.16,.236,.613))
+        jar(s,body@T(.191,.236,.613))
     if who=='sage':
         bag(s,body@T(.42,.59,.57))
     for j,(d,(ex,ey,wx,wy)) in enumerate(zip((-1,1),pose)):
+        if carry and j==1 and wy<0:
+            ex,ey,wx,wy=.707,-.553,.356,-.834
         a=body@T(0,1.,0)
         elbow=(ex,ey,.13)
         stick(s,a,(d*.448,0,0),elbow,.174,coat,.022)

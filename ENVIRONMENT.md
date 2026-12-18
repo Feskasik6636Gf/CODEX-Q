@@ -88,3 +88,5 @@ ffmpeg -v error -y -threads 2 -t 60 -i /workspace/scratch/reference.mp4 -an -vf 
 python3 film/cuts.py
 ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
 ```
+
+SHA-256 финального MP4 с исправленными планами — `285d2661b4bd5ed4218b240ef33d007604b57d5fc7f9e34bea6cd4d65f2d4001`.

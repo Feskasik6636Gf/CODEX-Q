@@ -780,3 +780,15 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Опубликовать итоговый 60-секундный ролик после повторной отрисовки
+
+В renders/Iskra-60s.mp4 смонтировано 1800 кадров, 1280×720 при 30 fps. После 476 замен хронометраж двух дорожек 60,000 с. Размер 72 489 595 байт. Первая сборка сохранена в c0dc1af. Запущены контрольные декодирование и сравнение.
+
+```sh
+sh film/assemble.sh
+sha256sum renders/Iskra-60s.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration,channels,sample_rate,start_time:format=size -of json renders/Iskra-60s.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

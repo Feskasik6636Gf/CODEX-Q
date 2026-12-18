@@ -15,8 +15,9 @@ def setup(f):
         from city_cut import escape, catch
         if f<676:escape(frame)
         else:catch(frame)
-    elif f<1056:
-        fight(frame)
+    elif f<1055:
+        from city_cut import end_match
+        end_match(frame)
     else:
         from rescue import rescue
         rescue(frame)

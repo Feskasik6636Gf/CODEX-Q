@@ -1060,3 +1060,34 @@ sh film/assemble.sh && python3 film/verify.py >film/verification.txt && sha256su
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## CODEX Q — HANDOFF при остатке 2 процентов
+
+HANDOFF по сообщению пользователя об остатке 2% пятичасового лимита. Видео опубликовано в dc3c3afffb1c5767df891fc45bde87baf3aba449. Полные 60,000 с, 1280×720, 30 fps, 1800 кадров и стереозвук. Проверки пройдены. Просмотрены по 360 пар до правок и в первой сборке 6b8d277. После последнего пересчёта проверены все 360 пар численно, полный повторный визуальный просмотр последней версии не завершён. Цветовая ошибка на сетке 32×18 снизилась с 40,81 до 34,94. Улучшение измерено в 296 из 360 пар. Расхождения в позах, ракурсах и деталях остаются. Никаких новых правок до продолжения.
+
+```sh
+ffmpeg -v error -y -threads 4 -i renders/Iskra-60s.mp4 -vf "select='not(mod(n,5))',scale=192:108:flags=area" -fps_mode passthrough -pix_fmt rgb24 -f rawvideo /workspace/scratch/new360.rgb && ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 6 -i /workspace/scratch/new360.rgb -filter_complex "[0:v]select='not(mod(n,5))',setpts=N/(6*TB)[a];[a][1:v]hstack=inputs=2:shortest=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\:n*5\:d}':fontcolor=white:fontsize=10:box=1:boxcolor=black@0.65:x=1:y=1,tile=3x10:padding=4:color=black" -fps_mode passthrough -frames:v 12 -q:v 2 film/review/new-%02d.jpg && python3 film/compare_grid.py >film/review/metrics.txt && cat film/review/metrics.txt && ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
+python3 - <<'PY'
+import hashlib, subprocess
+from pathlib import Path
+def git(*args):
+    return subprocess.check_output(['git',*args])
+head=git('rev-parse','HEAD').decode().strip()
+assert git('ls-remote','origin','refs/heads/main').decode().split()[0]==head
+assert git('rev-parse','FETCH_HEAD').decode().strip()==head
+files=set(git('ls-tree','-r','--name-only','FETCH_HEAD').decode().splitlines())
+required='AGENTS.md CONTEXT.md REQUIREMENTS.md HANDOFF.md TASKS.md DECISIONS.md HISTORY.md ERRORS.md ENVIRONMENT.md PROGRESS.md README.md analysis.md Iskra.blend iskra.py rig.py studio.py motion.py evening.py renders/Iskra.mp4 renders/Iskra-60s.mp4 renders/minute.flac renders/compare-60s.jpg film/render.py film/bake.py film/places.py film/cast.py film/meshes.npz film/conform.py film/verify.py film/assemble.sh film/action.py film/rescue.py film/draw.py film/arena.mp4 film/street.mp4 film/pickups.mp4 film/retakes.mp4 film/arena_cut.py film/street.py film/city_cut.py film/traffic.py film/ending.py film/red-parts.txt film/compare_grid.py film/review.sh film/review/README.md film/review/metrics.txt film/verification.txt film/red-1.mp4 film/red-2.mp4 film/red-3.mp4 film/red-4.mp4'.split()
+assert all(p in files for p in required)
+assert all('walk/%04d.png'%i in files for i in range(1,151))
+assert all(f'film/review/{n}-{i:02d}.jpg' in files for n in ('old','new') for i in range(1,13))
+assert not git('status','--porcelain')
+for path in ['renders/Iskra-60s.mp4','renders/minute.flac','renders/compare-60s.jpg','Iskra.blend']:
+    raw=git('show','FETCH_HEAD:'+path)
+    h=hashlib.sha256(raw).hexdigest()
+    assert h==hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    print(path,len(raw),h)
+print('Head verified', head, 'total',len(files),'files')
+PY
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

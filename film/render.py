@@ -18,6 +18,10 @@ def setup(f):
     elif f<1055:
         from city_cut import end_match
         end_match(frame)
+    elif f<1414:
+        from traffic import checkout, traffic
+        if f<1122:checkout(frame)
+        else:traffic(frame)
     else:
         from rescue import rescue
         rescue(frame)

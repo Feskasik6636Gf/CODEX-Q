@@ -898,3 +898,15 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить вторую часть и уточнить наезд грузовика
+
+Проверены 580 кадров red-2.mp4, 19,333 с. Для кадров 1055–1413 переработаны переход через взгляд, касса и жесты у прилавка, движение грузовика, пустая кабина и руль, самокат и обгон. По 32 контрольным позам поправлены высота стоп, положение самоката и горизонт в плане со спины.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-2.mp4 475 1055
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-2.mp4
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/review/traffic-test.jpg 1055 1060 1065 1070 1075 1080 1095 1115 1125 1148 1160 1170 1184 1196 1206 1223 1235 1255 1266 1284 1290 1300 1310 1320 1325 1338 1356 1374 1383 1395 1403 1412
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

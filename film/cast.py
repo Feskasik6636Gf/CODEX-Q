@@ -95,7 +95,7 @@ def bag(s,q):
     s.ball(q,0,-.034,.246,.114,.059,.018,'488953',0,39)
 
 def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
-          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False,feet_xy=None,pitch=0,hand_angle=0):
+          phase=None,bend=0,air=0,rot=0,z=1,gesture='',carry=False,hue='4874A9',back=False,feet_xy=None,pitch=0,hand_angle=0,scooter_front=False):
     # Actor origin is between the soles. Local positive Y runs up the spine.
     q=T(x,y,z)@R(rot)@S(k,k,min(k,2.3))
     coat={'i':violet,'v':plum,'kid':'E9B832','sage':'EEE0B6'}.get(who,hue)
@@ -164,7 +164,14 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
         if who=='sage' and j==1:
             mode=''
         fist(s,a,wx,wy,wz+.103,mode,1.055,(-12 if mode=='point' else hand_angle))
-    if who=='kid':
+    if who=='kid' and scooter_front:
+        stick(s,q,(-.058,.143,.75),(-.058,2.371,.75),.061,'3399A6')
+        stick(s,q,(-.541,2.354,.754),(.411,2.354,.753),.049,ink)
+        stick(s,q,(-.056,.127,.32),(.663,.129,.32),.073,'E5AB55')
+        for xx in [-.056,.635]:
+            s.ball(q,xx,.109,.81,.131,.132,.088,ink,.074)
+            s.ball(q,xx,.109,.902,.059,.06,.017,milk)
+    elif who=='kid':
         stick(s,q,(-.725,.138,.71),(-.725,2.536,.71),.041,'76C7C4')
         stick(s,q,(-1.1,2.46,.718),(-.32,2.46,.718),.043,ink)
         stick(s,q,(-.689,.141,.32),(.728,.141,.32),.073,'DD9A41')

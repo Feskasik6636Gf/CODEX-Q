@@ -1,4 +1,4 @@
-"""Splice approved frame ranges from the three renders and last comparison pass."""
+"""Splice selected frame ranges from the three renders and last comparison pass."""
 from pathlib import Path
 import subprocess as sp
 

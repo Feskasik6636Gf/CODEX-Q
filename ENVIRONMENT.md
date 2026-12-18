@@ -49,7 +49,7 @@ fca23e6d263dd5e8be498063713c66c45b967c010a3d5e989198cff42a60b69d  renders/Iskra.
 
 ## Минутный эпизод
 
-Выполнять команды из корня проекта. Готовая сборка использует три видеофайла и один FLAC. Данные камеры и поз задаются в Python для каждого плана. Все исходные сетки строятся процедурно в Blender. Вывод минутного фрагмента выполняет OpenGL через EGL. Iskra.blend содержит отдельную пятисекундную хореографию, у минутной версии свой монтаж в film/.
+Выполнять команды из корня проекта. Готовая сборка использует четыре видеофайла и один FLAC. Данные камеры и поз задаются в Python для каждого плана. Все исходные сетки строятся процедурно в Blender. Вывод минутного фрагмента выполняет OpenGL через EGL. Iskra.blend содержит отдельную пятисекундную хореографию, у минутной версии свой монтаж в film/.
 
 Для сборки MP4 из опубликованных частей нужны FFmpeg, ffprobe и Python 3 с NumPy.
 
@@ -66,11 +66,12 @@ BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 3 --
 MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/arena.mp4 0 1056
 MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/street.mp4 1056 1800
 MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/pickups.mp4 330 1020
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/retakes.mp4 retakes
 sh film/assemble.sh
 python3 film/verify.py
 ```
 
-Границы монтажа отсчитываются с нуля. Из arena.mp4 используются 0–329 и 1020–1055. В середину вставлены 690 пересчитанных кадров из pickups.mp4. Последние 744 кадра берутся из street.mp4. В film/parts.txt записан первичный порядок блоков до исправлений. Для точной сборки после исправлений используется film/assemble.sh.
+Границы монтажа отсчитываются с нуля. Из arena.mp4 используются 0–329 и 1020–1055. В середину вставлены 690 пересчитанных кадров из pickups.mp4. Последние 744 кадра берутся из street.mp4. В film/parts.txt записан первичный порядок блоков до исправлений. В полученной последовательности film/conform.py заменяет 476 кадров из десяти интервалов кадрами из retakes.mp4. Скрипт film/assemble.sh запускает этот монтаж. Верхняя граница интервалов в RANGES не включается. Для воспроизведения переданной версии без повторной отрисовки достаточно четырёх готовых видео, FLAC и скрипта сборки. При отрисовке с нуля вспомогательные файлы могут отличаться от ранних вариантов из истории Git.
 
 Воспроизводимый исходный тестовый звук хранится в renders/minute.flac. Получение из файла на Google Drive
 

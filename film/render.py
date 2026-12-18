@@ -6,7 +6,12 @@ from action import *
 
 def setup(f):
     frame=Frame(f)
-    if f<1056:
+    if f<475:
+        from arena_cut import opening, fight_beats, pole
+        if f<192: opening(frame)
+        elif f<330: fight_beats(frame)
+        else: pole(frame)
+    elif f<1056:
         fight(frame)
     else:
         from rescue import rescue
@@ -27,7 +32,7 @@ def run():
         else:
             ids=range(int(sys.argv[2]),int(sys.argv[3]))
         w,h=1280,720
-        options=['-c:v','libx264','-preset','veryfast','-crf','13','-threads','3',
+        options=['-c:v','libx264','-preset','veryfast','-crf','17','-threads','3',
                  '-pix_fmt','yuv420p','-movflags','+faststart']
     out=Screen(w,h)
     with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s',f'{w}x{h}',

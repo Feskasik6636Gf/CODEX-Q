@@ -725,3 +725,14 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Опубликовать минутную анимацию Искры с исходным стереозвуком
+
+Собран renders/Iskra-60s.mp4, 73 081 880 байт. По ffprobe, 1800 кадров 1280×720, H.264 при 30 fps, AAC stereo 44 100 Гц. Обе дорожки начинаются с 0 и длятся 60,000 с. Идёт полная проверка декодирования и сопоставление звуковых волн.
+
+```sh
+sh film/assemble.sh
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration,channels,sample_rate,start_time:format=size -of json renders/Iskra-60s.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

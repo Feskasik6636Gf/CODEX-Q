@@ -1002,3 +1002,14 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить новую версию боя и удара в табло
+
+Пересчитаны все 580 кадров второго блока с правками освещения, обломков, зрителей, ловли и вспышки. Длительность 19,333 с, диапазон 475–1054.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-2.mp4 475 1055
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-2.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

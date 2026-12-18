@@ -957,3 +957,16 @@ sh film/assemble.sh && python3 film/verify.py && sha256sum renders/Iskra-60s.mp4
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сопоставить 360 пар после повторной постановки минуты
+
+Просмотрены 12 листов new-01…12, 360 пар из версии 6b8d277. На сетке 32×18 средняя ошибка цвета по каналам снизилась с 40,81 до 36,37, в 264 парах из 360 стала ниже. Самое большое единичное различие на кадре 940. В интервале 40–45 с цвет и яркость фона разошлись сильнее. Ещё видны слишком плоский пол арены, отличие в ракурсе решётки и отсутствие видимого хвата банки.
+
+```sh
+ffmpeg -v error -y -threads 4 -i renders/Iskra-60s.mp4 -vf "select='not(mod(n,5))',scale=192:108:flags=area" -fps_mode passthrough -pix_fmt rgb24 -f rawvideo /workspace/scratch/new360.rgb
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 6 -i /workspace/scratch/new360.rgb -filter_complex "[0:v]select='not(mod(n,5))',setpts=N/(6*TB)[a];[a][1:v]hstack=inputs=2:shortest=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\:n*5\:d}':fontcolor=white:fontsize=10:box=1:boxcolor=black@0.65:x=1:y=1,tile=3x10:padding=4:color=black" -fps_mode passthrough -frames:v 12 -q:v 2 film/review/new-%02d.jpg
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
+python3 film/compare_grid.py >film/review/metrics.txt && cat film/review/metrics.txt
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

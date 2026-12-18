@@ -22,6 +22,9 @@ def setup(f):
         from traffic import checkout, traffic
         if f<1122:checkout(frame)
         else:traffic(frame)
+    elif f<1599:
+        from ending import stop
+        stop(frame)
     else:
         from rescue import rescue
         rescue(frame)

@@ -910,3 +910,16 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить магазин, проезд и постановку остановки грузовика
+
+Файл red-3.mp4 содержит 359 кадров, 11,967 с. Проверены 24 положения на кадрах 1414–1598. Добавлены отдельные планы ладони, пальца и обуви, эффект вмятины, отъезд камеры с открытием лица прохожего. Привязка банки скорректирована по запястью.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-3.mp4 1055 1414
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-3.mp4
+python3 -m py_compile film/ending.py
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/review/impact-test.jpg 1415 1425 1436 1445 1450 1455 1460 1465 1470 1479 1485 1496 1501 1512 1521 1525 1530 1536 1540 1555 1565 1575 1585 1596
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

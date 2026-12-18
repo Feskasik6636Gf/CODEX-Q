@@ -715,3 +715,13 @@ sha256sum Iskra.blend renders/Iskra.mp4 renders/minute.flac
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить пересчитанные 690 кадров без изменения хронометража
+
+По ffprobe, film/pickups.mp4 занимает 23,000 с при 30 fps. Все три исходных блока и стереодорожка сохранены для финальной сборки. Явная команда сборки и проверки в ENVIRONMENT.md.
+
+```sh
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration -of json film/pickups.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

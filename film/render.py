@@ -44,7 +44,7 @@ def run():
         else:
             ids=range(int(sys.argv[2]),int(sys.argv[3]))
         w,h=1280,720
-        options=['-c:v','libx264','-preset','veryfast','-crf','17','-threads','3',
+        options=['-c:v','libx264','-preset','veryfast','-crf','19' if ids[0]>=1055 else '17','-threads','3',
                  '-pix_fmt','yuv420p','-movflags','+faststart']
     out=Screen(w,h)
     with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s',f'{w}x{h}',

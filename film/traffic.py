@@ -18,14 +18,16 @@ def checkout(s):
         s.ball(I,-3.272+.957*j,.586,-6.59,.172,.141,.036,milk)
     if c==1055:
         # First glimpse is framed by the eyelids on the cut from the stadium.
-        s.box(I,0,0,5.2,14,10,.07,'AE1430')
+        s.box(I,-5.22,0,5.2,4.97,10,.07,'C61A2D')
+        s.box(I,5.53,.466,5.22,4.021,1.284,.083,'4E7578')
         q=anchor(85,61,6)@S(10.7,10.7,2.8)
         jar(s,q)
         fist(s,q,-.183,.339,.354,'fist',1.357,165)
         fist(s,q,.26,-.113,.412,'fist',1.261,-11)
-        s.glow=(.478,.675,1.762-.371*u)
+        s.glow=(.478,.675,2.221-.371*u)
+        s.flash=.171*(1-e)
         for d in [-1,1]:
-            s.ball(I,0,d*(7.442-1.311*e),18,22,5.08,.124,'16132A',0,d*3,0)
+            s.ball(I,0,d*(7.764-.627*e),18,19,5.08,.124,'16132A',0,d*3,0)
         return
     if c==1064:
         x,y,w=curve(f,(1064,102,36,168),(1066,96,36,143),(1068,97,18,79))
@@ -88,7 +90,8 @@ def traffic(s):
     if c==1122:
         avenue(s,-2.-4*u,1,1.133,.43)
         x,y,k=curve(f,(1122,84,69,1.187),(1132,87,67,1.37),(1143,89,67,1.611),(1155,86,69,2.096))
-        roll(s,x,y,k,36+u*5,2.-4*e)
+        roll(s,x,y,k,22+u*9,2.-4*e)
+        s.glow=(.038,.678,.657)
         s.water=.327
         s.cam=R(1.93-3.46*e)
     elif c==1156:
@@ -99,18 +102,21 @@ def traffic(s):
         s.water=.11*(1-u)
     elif c==1186:
         avenue(s,-u*4,1,1.37)
-        roll(s,68+21*e,66,5.458,74,1.88)
+        roll(s,64+17*e,69,6.78,74,1.88)
         s.fx=.275
         s.water=.282
     elif c==1205:
-        avenue(s,.874+u*3.44,-1,1.067)
+        avenue(s,-2.13+u*3.44,-.36,1.067)
+        produce_shop(s,-7.16+u*1.707,1.32,-.761,6.69)
         x,y,w=curve(f,(1205,72,38,18),(1214,74,39,21),(1225,80,45,24),(1231,83,46,27))
         scooter(s,x,y,w,-19+9*e)
         s.water=.285
         s.blur=1.45
         s.cam=R(4.7)
+        s.box(I,0,-2.093,-3.1,11,.063,.06,'B39A9A',6)
     elif c==1232:
-        avenue(s,-.21+1.1*u,-1,1.16,.032)
+        avenue(s,-.21+1.1*u,-.4,1.16,.032)
+        produce_shop(s,-2.49+1.76*e,1.133,.036,-2)
         # Two produce stands sit just short of the door.
         for j in range(3):
             m=T(-7.39+j*2.741+e,-1.981,-3.891)
@@ -119,7 +125,7 @@ def traffic(s):
             for i in range(9):
                 s.ball(m,-1.09+i*.263,.95+.053*sin(i),.019,.16,.17,.155,('EEB03A','92B652','D56734')[j],.031)
         play(s,'other',(36-43*e,45,13),RUN,phase=f*.313,turn=-39,hue='9C5784')
-        play(s,'i',(109+7*e,46+2*sin(f*.46),8+2*e),IDLE,turn=-28,phase=f*.295,carry=True)
+        play(s,'i',(109+7*e,46+2*sin(f*.46),8.77+2.47*e),IDLE,turn=-28,phase=f*.295,carry=True)
         s.box(I,3.666,.374,5,.178,6,.139,'261D31')
         s.water=.134
         s.cam=R(-3.77)
@@ -130,6 +136,7 @@ def traffic(s):
         s.water=.134
     elif c==1290:
         avenue(s,1.28+u*1.23,1,1.27)
+        produce_shop(s,2.86+u*1.93,1.35,1.031,-1.4)
         x,y,w=curve(f,(1290,148,19,18),(1300,135,25,19),(1310,120,38,19),(1320,105,39,24))
         play(s,'i',(x,y,w),mix(RUN,IDLE,.54+.409*sin(f*.475)),lean=9,turn=-39,phase=f*.474,carry=True)
         scooter(s,69+3.56*u,42+8*e,41,-22+58*e,z=7)
@@ -137,6 +144,7 @@ def traffic(s):
         s.blur=2.1
     elif c==1321:
         avenue(s,-2+4.88*u,-.16,1.2,.52)
+        produce_shop(s,3.7+4.71*u,1.087,.418,-1.1)
         x,y,w=curve(f,(1321,104,25,19),(1331,102,22,17),(1342,94,23,16),(1355,91,27,15),
                     (1365,92,31,15),(1376,86,25,16))
         p=f*.281
@@ -153,8 +161,12 @@ def traffic(s):
         boulevard(s,.273*u)
         for key,objects in s.items.items():
             s.items[key]=[(*ob[:7],ob[7]+1.7,*ob[8:]) for ob in objects]
+        produce_shop(s,7.011+.42*u,1.292,.393,-18)
+        s.box(I,5.312,-1.014,-3.72,5.44,.639,.021,'544054',-18,lit=3)
         roll(s,43,26+8*e,.37+.143*e)
-        play(s,'i',(109,49,18+8*e),IDLE,back=True,turn=-21,carry=True)
+        s.glow=(.032,.838,.971)
+        play(s,'i',(109,49,18+8*e),IDLE,back=True,turn=-21)
+        jar(s,anchor(93,81+13*e,3)@S(1.3+e*.53))
         scooter(s,139+25*u,81+u*8,18+10*e,back=True)
         s.cam=R(-4)
         s.water=.28
@@ -162,3 +174,4 @@ def traffic(s):
         boulevard(s,.936*u)
         roll(s,94,71+9*e,1.528+.858*e,1.,1.03*cos(pi*u))
         s.fx=.157+.117*e
+        s.glow=(.163,.56,1.43)

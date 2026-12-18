@@ -34,13 +34,13 @@ ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number 1 -i walk/%04
 ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration:format=size -of json renders/Iskra.mp4
 ```
 
-В проекте четыре модуля Python. Сетки строит iskra.py, материалы и камеру — studio.py, веса и контроллеры — rig.py, ключевые кадры и тесты — motion.py. Мимика управляется свойствами арматуры Iskra • controls (Happy, Angry, Surprise, Sad, Wink, Blink, Talk). Кисти и стопы используют Wrist IK и Ankle IK. Цели сгиба — Elbow pole и Knee pole. Готовая сцена содержит ключи на кадрах 1–150.
+Для пятисекундной сцены нужны пять модулей Python. Сетки строит iskra.py, материалы и камеру — studio.py, веса и контроллеры — rig.py, ключевые кадры и тесты — motion.py. Вечерняя площадка находится в evening.py. Мимика управляется свойствами арматуры Iskra • controls (Happy, Angry, Surprise, Sad, Wink, Blink, Talk). Кисти и стопы используют Wrist IK и Ankle IK. Цели сгиба — Elbow pole и Knee pole. Готовая сцена содержит ключи на кадрах 1–150.
 
 SHA-256 переданных файлов
 
 ```text
-81d31dfed6841536bfffaa3a39ab4916d73aec2f4f46216931c6cbd7e8665a4b  Iskra.blend
-d4ff93bdc40decbef851c7be3373782aa840e30d33c82144d0b638ed57afd98b  renders/Iskra.mp4
+da06ab491ba5acdeb533e88022527e4f5d1b25e8838ed74aaaf8c91ae669bed0  Iskra.blend
+fca23e6d263dd5e8be498063713c66c45b967c010a3d5e989198cff42a60b69d  renders/Iskra.mp4
 ```
 
 ## Проверка кадров

@@ -701,3 +701,17 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Проверить исходный звук и подготовить покадровую сборку
+
+Первый блок — 1056 кадров, второй — 744. На аудио 0–60 с декодированные потоки PCM s24le исходника и FLAC дают один SHA-256 9b674b3a2dea29d6c3141d0427e3d95a36fb1f98c750d87dd239c8f19c4bc6fa. Для проверки финала подготовлены film/assemble.sh и film/verify.py. Идёт повторный расчёт 330–1019.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/pickups.mp4 330 1020
+ffmpeg -v error -i /workspace/scratch/reference.mp4 -t 60 -map 0:a:0 -c:a pcm_s24le -f hash -hash sha256 -
+ffmpeg -v error -i renders/minute.flac -c:a pcm_s24le -f hash -hash sha256 -
+sh -n film/assemble.sh
+sha256sum Iskra.blend renders/Iskra.mp4 renders/minute.flac
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

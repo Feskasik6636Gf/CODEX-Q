@@ -1025,3 +1025,16 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Обновить команды сборки и воспроизведения сравнений
+
+README и ENVIRONMENT указывают действующие сцены. Добавлен film/review.sh для получения обеих выборок с нуля. Синтаксис проверен. Повторно сверены SHA-256 распакованной исходной минуты и FLAC при pcm_s24le, обе дают 9b674b3a2dea29d6c3141d0427e3d95a36fb1f98c750d87dd239c8f19c4bc6fa.
+
+```sh
+sh -n film/review.sh
+git diff --check
+ffmpeg -v error -i /workspace/scratch/reference.mp4 -t 60 -map 0:a:0 -c:a pcm_s24le -f hash -hash sha256 -
+ffmpeg -v error -i renders/minute.flac -c:a pcm_s24le -f hash -hash sha256 -
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

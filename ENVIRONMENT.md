@@ -63,15 +63,15 @@ python3 film/verify.py
 ```sh
 python3 -m pip install --target /workspace/scratch/graphics moderngl==5.12.0 glcontext==3.0.0
 BLENDER_USER_RESOURCES=/workspace/scratch/blender blender -b Iskra.blend -t 3 --python-exit-code 1 -P film/bake.py
-MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/arena.mp4 0 1056
-MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/street.mp4 1056 1800
-MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/pickups.mp4 330 1020
-MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/retakes.mp4 retakes
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-1.mp4 0 475
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-2.mp4 475 1055
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-3.mp4 1055 1414
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-4.mp4 1414 1800
 sh film/assemble.sh
 python3 film/verify.py
 ```
 
-Границы монтажа отсчитываются с нуля. Из arena.mp4 используются 0–329 и 1020–1055. В середину вставлены 690 пересчитанных кадров из pickups.mp4. Последние 744 кадра берутся из street.mp4. В film/parts.txt записан первичный порядок блоков до исправлений. В полученной последовательности film/conform.py заменяет 476 кадров из десяти интервалов кадрами из retakes.mp4. Скрипт film/assemble.sh запускает этот монтаж. Верхняя граница интервалов в RANGES не включается. Для воспроизведения переданной версии без повторной отрисовки достаточно четырёх готовых видео, FLAC и скрипта сборки. При отрисовке с нуля вспомогательные файлы могут отличаться от ранних вариантов из истории Git.
+Границы задаются в кадрах с нуля. Правая граница не включается. В `film/red-parts.txt` записан порядок 475 + 580 + 359 + 386 кадров. Видео переносится в MP4 без повторного кодирования. Звук из FLAC ограничивается 2 646 000 отсчётов на канал и кодируется один раз. Исторические arena.mp4, street.mp4, pickups.mp4, retakes.mp4 и conform.py оставлены для прошлой редакции. Не использовать их для новой сборки.
 
 Воспроизводимый исходный тестовый звук хранится в renders/minute.flac. Получение из файла на Google Drive
 
@@ -81,12 +81,6 @@ ffmpeg -v error -i /workspace/scratch/reference.mp4 -t 60 -map 0:a:0 -c:a pcm_s2
 ffmpeg -v error -i renders/minute.flac -c:a pcm_s24le -f hash -hash sha256 -
 ```
 
-Для сверки склеек и листа пар исходных и новых кадров
+Для воспроизведения сверки 360 пар из корня проекта выполните `sh film/review.sh`. Скрипт читает первую минуту оригинала из /workspace/scratch/reference.mp4, предыдущий рендер из коммита 5654a93 и новую версию из рабочей папки. Для проверки прошлой версии нужна полная история Git. Промежуточные буферы RGB можно получить заново этой же командой.
 
-```sh
-ffmpeg -v error -y -threads 2 -t 60 -i /workspace/scratch/reference.mp4 -an -vf scale=192:108:flags=fast_bilinear -pix_fmt rgb24 -f rawvideo /workspace/scratch/minute.rgb
-python3 film/cuts.py
-ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
-```
-
-SHA-256 финального MP4 с исправленными планами — `285d2661b4bd5ed4218b240ef33d007604b57d5fc7f9e34bea6cd4d65f2d4001`.
+Протокол проверки и контрольная сумма новой версии хранятся в [film/verification.txt](film/verification.txt).

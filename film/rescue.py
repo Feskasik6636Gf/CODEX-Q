@@ -25,6 +25,13 @@ def rescue(s):
     if c<1122:
         market(s,.37*sin(f*.074))
         s.blur=.65
+        if c==1074:
+            s.box(I,-5.77,-3.11,5.85,2.623,.744,.12,'AD5B32')
+            for line in range(3):
+                s.box(I,-5.77,-2.56-.533*line,6.1,2.624,.188,.062,'E5A361')
+            for j in range(15):
+                s.ball(I,-7.445+(j%5)*.828,-2.22+.41*(j//5),5.07-.178*(j//5),
+                       .431,.439,.41,('F3AF39','86B43E','EF8F2F')[j%3],.022)
         if c<1066:
             actor(s,'i',-2.,-15.81,7.7,JAR,lean=-7)
             glass(s,-.788,.008,6.16+u*.936,3*sin(u*3.14))
@@ -37,8 +44,8 @@ def rescue(s):
             actor(s,'i',.162,-20.86+3.61*e,5.73-e,JAR,turn=-7,tilt=-12+14*u,
                   face='Blink' if u<.24 else 'Base')
         else:
-            k=2.26-.802*min(1,e*2.95)
-            x=-.75+1.19*e
+            k=2.26-.504*min(1,e*2.95)
+            x=-.985+.684*e
             y=-2.44-k*1.703
             let_go=max(0,min(1,(u-.68)*4))
             actor(s,'i',x,y,k,mix(JAR,((-1.,-.34,-1.37,-1.2),(.64,-.51,.11,-.81)),let_go),
@@ -53,10 +60,10 @@ def rescue(s):
     elif c in (1122,1156,1186):
         road=c==1156
         city(s,pan=6.-10.34*e,shop=not road,warm=True,road=road)
-        s.water=.201
+        s.water=.224
         if c==1122:
             k=.956+1.023*e
-            vehicle(s,-1.49+2.87*e,-2.39+.075*e,k,2-4*u,yaw=53-18*e)
+            vehicle(s,-2.019+3.43*e,-2.39+.075*e,k,2-4*u,yaw=41-18*e)
             s.cam=R(1.8-2.5*u)
             s.ball(I,-1.58+2.7*e,-2.743,-2.7,3.55*k,.24,.09,'463B59',lit=0)
         elif c==1156:
@@ -88,8 +95,8 @@ def rescue(s):
     elif c==1290:
         city(s,pan=2.61*u,shop=True,warm=True)
         s.blur=2.56
-        actor(s,'i',5.32-5.29*e,-2.049,.942,IDLE,lean=12,turn=-39,phase=f*.41,carry=True)
-        child(s,-2.+1.41*e,2.58,turn=-38+38*e,face='Surprise',z=6,y=-9.21)
+        actor(s,'i',5.697-3.826*e,-2.049,1.103,IDLE,lean=12,turn=-39,phase=f*.41,carry=True)
+        child(s,-2.78+.79*e,2.58,turn=-38+38*e,face='Surprise',z=6,y=-9.21)
         s.water=0
     elif c==1321:
         city(s,pan=-2.76+4.366*u,shop=True,warm=True)
@@ -117,12 +124,12 @@ def rescue(s):
         s.water=0
         s.blur=2.
         child(s,4.227,1.01,turn=-28,face='Surprise')
-        k=1.733+1.15*e
+        k=1.936+1.542*e
         x=-.796+.44*u
-        y=-k*2.794
+        y=-k*3.022
         arm=((-1.,.348,-1.415,.909),(.683,-.43,.568,-.946))
         pose=mix(STOP,arm,e)
-        actor(s,'i',x,y,k,pose,lean=-8+12*e,turn=-12,tilt=-9*e,
+        actor(s,'i',x,y,k,pose,lean=-8+12*e,turn=-12,tilt=-15*e,
               face='Angry' if e<.63 else 'Blink',gesture='open')
         jar(s,T(x+.614*k,y+1.903*k,4.08)@S(k,k,1.))
         fist(s,I,x+.611*k,y+1.84*k,4.812,size=k)
@@ -160,7 +167,7 @@ def rescue(s):
             k=11.12-2.12*e
             x=-1.91+1.038*e
             vehicle(s,x,.395-.95*k,k,0,yaw=1.67)
-            elder_hand(s,x+.172,.384,1.31*sin(u*6.2),6.031,z=16)
+            elder_hand(s,x+.084,.284-.14*pulse(u),-9+1.31*sin(u*6.2),6.031,z=16)
             if u<.16:
                 s.glow=(.395,.54,1.22*(1-u/.16))
                 dust(s,-1.689,.439,.03+u*4.6,19,.96,True,19)

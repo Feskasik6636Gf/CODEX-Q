@@ -93,18 +93,18 @@ def fight(s):
         s.text(I,'VANCE   VS   HERO',-3.67,-2.229,17.1,1.716,.146)
     elif c==23:
         s.cam=R(-11+9*e)
-        actor(s,'v',-1+e,-6.56+e,2.12,UP,lean=-4-7*e,face='Talk',turn=11)
-        vehicle(s,1+4*e,1+5*e**3,2.28,-21+10*e,True,-72,3.5)
+        actor(s,'v',-.5+e,-8.47+e,2.388,((-1.,-.23,-1.691,-.18),(.741,.447,.81,1.11)),lean=-4-7*e,face='Talk',turn=-18)
+        vehicle(s,1.56+4*e,2.68+5*e**3,2.28,-21+10*e,True,-72,-2.2)
         s.glow=(.41,.422,.41+.25*sin(u*11))
         s.fx=u
     elif c in (60,77,99):
-        k={60:1.12,77:1.62,99:3.5}[c]
-        x=-2.61 if c!=99 else -3.82
-        y=-3.34 if c!=99 else -11.06
+        k=1.12 if c==60 else (3.29+.53*u if c==77 else 3.82+.22*u)
+        x=-2.61 if c==60 else -3.238+.48*e
+        y=-3.34 if c==60 else .64-3.67*k
         a=1-min(1,(f-60)/22)
-        vehicle(s,x+3.04*k+7*a,y+.38*k,2.67*k,6-4*u,True,-18,-4.7)
-        actor(s,'i',x,y,k,((-.1,.02,.56,.23),(.95,.27,1.53,.604)),
-              lean=-6,turn=47,tilt=-3,rot=2,gesture='open',z=1.66)
+        vehicle(s,x+3.04*k+7*a,y+.38*k,2.67*k,6-4*u if c==60 else 24,True,-18,-4.7)
+        actor(s,'i',x,y,k,((-.56,-.51,-.43,-1.),(.95,.38,1.43,.976)),
+              lean=-6,turn=32,tilt=-3,rot=2,gesture='right palm',z=1.66)
         s.fx=a
         if 78<=f<87:
             shake(s,1)
@@ -135,10 +135,10 @@ def fight(s):
         s.cam=R(4*sin(f*.17))
         y=-3.58 if c!=311 else -5.67
         pit(s,3.4,y+.19,1.35)
-        swing=sin((f-210)*pi/13)
+        swing=sin((f-210)*pi/13+(.91 if f<232 else 0.))
         push=abs(swing)**1.7
         x=2.071-1.01*push
-        a=-1.63-.694*push
+        a=-1.63-.552*push
         shade(s,x,y,1.6)
         shade(s,a,y,1.4)
         actor(s,'i',a,y,k,mix(GUARD,DODGE,push),lean=5+23*push,
@@ -159,9 +159,23 @@ def fight(s):
         grip=T(3.02,-3.144)@S(k*1.059)@T(0,1.81)@R(roll)@T(-1.54,.76)
         gx,gy=grip[:2,3]
         reach=.93 if c in (397,422,450) else 1.31
-        lightpole(s,gx+.65*sin(radians(angle)),gy-.65*cos(radians(angle)),reach,angle)
+        if 397<=c<450:
+            # The buckled end folds down when caught by the second performer.
+            hx=-3.15+k*(1.4*cos(radians(13))-3.062*sin(radians(13)))
+            hy=-3.34+k*(1.4*sin(radians(13))+3.062*cos(radians(13)))
+            bend=(hx-.53,hy+.11,2.88)
+            stick(s,I,(gx+.87,gy-.32,2.541),bend,.173,'A49CBE',.021)
+            tip=(hx-1.24,hy-3.86,2.81)
+            stick(s,I,bend,tip,.142,'847D9E',.021)
+            lamp=T(*tip)@R(-7)
+            s.box(lamp,0,0,0,1.097,.628,.137,'241D34')
+            for xx in [-.662,0,.662]:
+                for yy in [-.293,.293]:
+                    s.box(lamp,xx,yy,.207,.266,.213,.052,'FFF4C0')
+        else:
+            lightpole(s,gx+.65*sin(radians(angle)),gy-.65*cos(radians(angle)),reach,angle)
         if f>=397:
-            s.cam=s.cam@T(.47+.66*sin(.08*f),-.24)@S(1.09,1.09,1.)
+            s.cam=s.cam@T(.24+.19*sin(.08*f),-.42)@S(1.24,1.24,1.)
         if 397<=f<424:
             for j in range(3):
                 streak=R(angle-90+j*2)
@@ -238,8 +252,13 @@ def fight(s):
             stands(s,.65-e,-.87,2.18 if c!=738 else 1.45,2,True)
             if c==738:dust(s,-3.,0.,e,27,1.32)
         elif c==779:
-            stands(s,-.42+.45*u,1.426-.92*e,1.27,-4*e)
-            actor(s,'i',-.483,-2.773,.998,UP,bend=.81*e)
+            platform_y=1.642-1.801*e
+            stands(s,-4.947+.22*u,platform_y,1.428,-5*e)
+            actor(s,'i',1.719,-3.638,1.356,
+                  ((-.956,.02,-1.339,.846-1.121*e),(-.176,.146,-.94,.517-.813*e)),
+                  turn=-62,lean=16*e,step=.162,bend=.597*e)
+            s.cam=T(1.53,-.239,0)@S(1.117,1.117,1.)
+            s.water=.067
         else:
             s.cam=R(-7+7*e)
             stands(s,-3.86,.89-3.47*e,1.53,-5)
@@ -260,9 +279,12 @@ def fight(s):
         if c==932:pose=mix(pose,((-.67,-.45,-.781,-.931),(1.137,.067,1.728,.15)),e)
         actor(s,'i',x,y,k,pose,lean=-12*p+u*5,turn=24,bend=.216,face='Angry')
         if c>=925:actor(s,'v',4.-2.*e,-3.661,1.772,GUARD,turn=-29,step=.447)
-        gx=.48-.245*p if c!=932 else .445+u*.153
-        s.glow=(gx,.427+.023*sin(f*.345),1.+p)
-        trails(s,(gx-.5)*16,-.64,.61,22*sin(f*.37),'FFAC33')
+        hand_index=0 if c!=932 else 1
+        hx,hy=pose[hand_index][2:]
+        moving=T(x,y)@S(k)@R(-12*p+u*5)@T(hx,2.631+hy)
+        center_x,center_y=moving[:2,3]
+        s.glow=(.5+center_x/16,.5+center_y/9,1.35+p)
+        trails(s,center_x,center_y,.61,22*sin(f*.37),'FFAC33')
         s.fx=p*.8
     elif c in (940,946,962,975,994):
         if c==940:s.flash=1-e

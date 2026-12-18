@@ -21,7 +21,11 @@ def run():
         w,h=288,162
         options=['-vf',f'tile=4x{(len(ids)+3)//4}','-q:v','2','-frames:v','1']
     else:
-        ids=range(int(sys.argv[2]),int(sys.argv[3]))
+        if sys.argv[2]=='retakes':
+            from conform import FIX
+            ids=FIX
+        else:
+            ids=range(int(sys.argv[2]),int(sys.argv[3]))
         w,h=1280,720
         options=['-c:v','libx264','-preset','veryfast','-crf','13','-threads','3',
                  '-pix_fmt','yuv420p','-movflags','+faststart']

@@ -151,6 +151,8 @@ def actor(s,who,x,y,k,pose=IDLE,lean=0,turn=0,tilt=0,face='Base',step=0,
         wz=.455 if abs(wx)>.59 else .81
         stick(s,a,elbow,(wx,wy,wz),.159,coat,.021)
         mode=gesture if j==0 else ''
+        if gesture=='right palm':
+            mode='open' if j==1 else ''
         if who=='sage' and j==1:
             mode=''
         fist(s,a,wx,wy,wz+.103,mode,.991,(-12 if mode=='point' else 0))

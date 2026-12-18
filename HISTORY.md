@@ -690,3 +690,14 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить уличный эпизод и уточнить бой, падение и разрушение табло
+
+Оба блока отрендерены по 30 fps. Проверены 32 кадра уличного эпизода. В первом блоке пересмотрены траектория прожектора от запястья, разлёт стены при ударе, отражение в крупных планах, посадка трибуны и осколки табло. Камера при падении переключается на стопы. Уточнения нужно включить в итоговый ролик.
+
+```sh
+ffmpeg -v error -y -threads 2 -i film/street.mp4 -vf "select='eq(n,0)+eq(n,8)+eq(n,14)+eq(n,31)+eq(n,61)+eq(n,78)+eq(n,118)+eq(n,135)+eq(n,167)+eq(n,183)+eq(n,221)+eq(n,259)+eq(n,268)+eq(n,294)+eq(n,320)+eq(n,352)+eq(n,374)+eq(n,403)+eq(n,418)+eq(n,436)+eq(n,454)+eq(n,470)+eq(n,500)+eq(n,525)+eq(n,537)+eq(n,552)+eq(n,574)+eq(n,621)+eq(n,659)+eq(n,692)+eq(n,718)+eq(n,741)',scale=246:-2:flags=lanczos,tile=4x8" -frames:v 1 -q:v 2 film/second-pass.jpg
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/pickups-review.jpg 333 387 405 425 447 492 504 524 555 597 612 635 653 782 973 1008
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

@@ -45,7 +45,7 @@ def pit(s,x,y,k):
         s.box(m,2.06*cos(a),.893*sin(a),.03,.48,.014,.014,'1E1D37',-degrees(-a))
 
 def lightpole(s,x,y,k,angle):
-    m=T(x,y,-.87)@R(angle)@S(k)
+    m=T(x,y,1.127)@R(angle)@S(k)
     s.box(m,0,3.58,0,.11,3.54,.12,'766E8F',0,1)
     s.box(m,.062,3.51,.08,.036,3.55,.04,'9CA8BD')
     s.box(m,0,6.998,.15,1.14,.592,.17,'232337')
@@ -154,11 +154,22 @@ def fight(s):
         angle=np.interp(f,[330,350,379,392,402,422,440,459],[0,0,-47,-11,36,56,97,112])
         k=1.11 if c in (345,352,376,385) else 1.51
         s.cam=R(5*sin(f*.147))
-        lightpole(s,2.1,-.631,1.42,angle)
+        # Anchor the pole at the moving fist.
+        roll=10*sin(f*.119)+13
+        grip=T(3.02,-3.144)@S(k*1.059)@T(0,1.81)@R(roll)@T(-1.54,.76)
+        gx,gy=grip[:2,3]
+        reach=.93 if c in (397,422,450) else 1.31
+        lightpole(s,gx+.65*sin(radians(angle)),gy-.65*cos(radians(angle)),reach,angle)
+        if f>=397:
+            s.cam=s.cam@T(.47+.66*sin(.08*f),-.24)@S(1.09,1.09,1.)
+        if 397<=f<424:
+            for j in range(3):
+                streak=R(angle-90+j*2)
+                s.box(T(gx,gy,-1)@streak,-3.1,.035*j,0,2.55,.015,.016,'CADAF1')
         stop=max(0,min((f-381)/23,1))
         actor(s,'i',-3.15,-3.34,k,mix(IDLE,((-.64,-.4,-.58,-1),(.89,.29,1.4,.49)),stop),
               lean=stop*13,turn=22,bend=.233*stop)
-        actor(s,'v',3.02,-3.144,k*1.059,CROSS,turn=-37,step=.5,lean=10*sin(f*.119)+13)
+        actor(s,'v',3.02,-3.144,k*1.059,CROSS,turn=-37,step=.5,lean=roll)
         if c==450:actor(s,'v',1.09,-14.4,4.65,GUARD,z=9,turn=-22,face='Talk')
         if 391<f<422:s.fx=1.
     elif c in (466,475,488,496,518,540,548):
@@ -171,25 +182,39 @@ def fight(s):
             s.box(I,-1.,.52,-3,3.221,3.74,.341,'215572')
             s.text(I,'07   BUS STOP',-.93,3.39,-2,2.705,.333)
             s.box(I,-1,-1.845,-1.8,2.52,.15,.13,'9F6754')
-        if c in (496,518,548):
-            dust(s,-1.82,.02,.26+u,n=82,power=1.93,z=2.91)
+        if c in (488,496,518,548):
+            t=(f-488)/52 if c!=548 else (f-548)/34
+            dust(s,-.71,.38,.075+1.11*t,n=96,power=1.78,z=2.83)
+            # A breaking facade behind the impact, bricks travelling outwards.
+            rng=Random(54)
+            for j in range(8):
+                for i in range(7):
+                    x0,y0=(j-3.5)*.91,(i-3.)*.869
+                    spd=.32+rng.random()
+                    dt=max(0,t-hypot(x0,y0)*.064)
+                    x=x0*(1+dt*spd*2.4)
+                    y=y0*(1+dt*spd*1.35)-dt*dt*3.74
+                    s.box(I,x-.46,y,-1.+dt*spd,.43,.411,.27,
+                          ['564C6A','867599','996B72','61738F'][j%4],dt*84*spd,1)
             shake(s,1-e)
-        k=2.11 if c in (466,488) else 1.19
-        x=1.44-3*e
-        actor(s,'i',x-.825,-2.27,k,DODGE,lean=12,turn=15,air=1.,rot=5+u*18)
+        k=1.504 if c in (466,488) else 1.19
+        x=.744-1.632*e
+        actor(s,'i',x-.825,-2.84,k,DODGE,lean=12,turn=15,air=1.,rot=5+u*18)
         actor(s,'v',x+.677,-2.831,k,CROSS,lean=21,turn=-46,air=.85,z=2.201)
         s.fx=.78
     elif 582<=c<=623:
         city(s,pan=4.55+e*2,shop=True)
+        s.water=0 if c in [600,623] else .133
         s.blur=1.4
         k={582:1.14,600:3.763,611:1.442,623:2.367}[c]
-        y={582:1.6-4.51*e,600:-12.7,611:-2.9,623:-6.43}[c]
+        y={582:1.6-4.51*e,600:-2.92,611:-2.9,623:-6.43}[c]
         actor(s,'i',-1.073+1.96*e,y,k,mix(DODGE,IDLE,e),
               lean=14-9*e,turn=-17,step=.93-u*.728,air=1-e if c==582 else 0,
               bend=.79*(1-e),face='Blink' if u<.31 else 'Base')
         if c<=611:dust(s,0,-2.33,u+.2,31,1.09,z=2.21)
     elif c==638:
         city(s,pan=2.72-u)
+        s.water=0.
         s.box(I,4,.5,-3,2.941,3.98,.14,'193355')
         s.text(I,'07',5.25,1.31,-2,1.65,1.34,'EEA739')
         actor(s,'v',3.431,-6.817,2.285,mix(STRIKE,SHRUG,e),turn=-29,
@@ -201,6 +226,7 @@ def fight(s):
         city(s,pan=-.163*f)
         for j in range(4):
             vehicle(s,-7.+4.6*j,-2.35,.811,paint=['C44551','E9AB49','33639D','393551'][j],z=-4)
+        s.water=.132
         if c==676:
             actor(s,'v',4.41-7.31*e,-2.75+pulse(u)*1.24,1.3,RUN,lean=29,air=1,turn=-34,phase=u*8)
             s.cam=R(9-16*e)
@@ -212,8 +238,8 @@ def fight(s):
             stands(s,.65-e,-.87,2.18 if c!=738 else 1.45,2,True)
             if c==738:dust(s,-3.,0.,e,27,1.32)
         elif c==779:
-            stands(s,1-u,2.274-2.94*e,1.27,-4*e)
-            actor(s,'i',-.483,-2.773,.95,UP,bend=.411*e)
+            stands(s,-.42+.45*u,1.426-.92*e,1.27,-4*e)
+            actor(s,'i',-.483,-2.773,.998,UP,bend=.81*e)
         else:
             s.cam=R(-7+7*e)
             stands(s,-3.86,.89-3.47*e,1.53,-5)
@@ -245,7 +271,17 @@ def fight(s):
             actor(s,'v',-3.3+6.1*e,2.11*e,.835-.44*u,DODGE,rot=270*e,air=1)
             trails(s,-2+4*e,.2+2*e,2.11,25,'FFE5BB')
         if c>=962:
-            dust(s,0,1.3,.32+e,n=73,power=2.31,bright=c==962)
+            if c==962:
+                s.ball(I,.05,.73,1.,.4+3.*e,.21+2.08*e,.11,'241A3B',0,0,0)
+            else:
+                rng=Random(128)
+                t=(f-975)/45
+                for i in range(25):
+                    x0=rng.uniform(-8,8)
+                    s.box(I,x0*(1+.52*t),3.67+rng.random()-.5*t-t*t*rng.random()*5.,
+                          -.42,.28+rng.random()*.53,.14+rng.random()*.46,.11,
+                          rng.choice(['615E89','3F3856','7E7D99']),x0*t*41,1)
+            dust(s,0,1.3,.32+e,n=106,power=2.31,bright=c==962)
             shake(s,.82*(1-e))
         if c==994:
             for j in range(3):phone(s,-5.1+5.54*j,-3.437+.17*sin(j+u*4),.388,6*sin(j*4))

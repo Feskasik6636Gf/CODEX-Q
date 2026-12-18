@@ -792,3 +792,34 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Подтвердить синхронизацию, проверить итоговые пары кадров и передать проект
+
+Готова оригинальная 3D-постановка первой минуты с Искрой. Итоговый MP4 — renders/Iskra-60s.mp4 в коммите 3c3dfba, 60,000 с, 1800 кадров, стерео. Измеренный сдвиг на шести участках равен 0 отсчётов, все кадры декодированы. Просмотрены 16 итоговых пар в renders/compare-60s.jpg. Остались различия в дизайне персонажей, позах, камере и детализации локаций. Сцена Iskra.blend относится к отдельному этюду, монтаж минуты в film/. Движок не начат.
+
+```sh
+python3 film/verify.py
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -threads 3 -i renders/Iskra-60s.mp4 -filter_complex "[0:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[a];[1:v]select='eq(n,4)+eq(n,36)+eq(n,92)+eq(n,225)+eq(n,411)+eq(n,514)+eq(n,666)+eq(n,786)+eq(n,924)+eq(n,969)+eq(n,1092)+eq(n,1137)+eq(n,1311)+eq(n,1433)+eq(n,1555)+eq(n,1669)',scale=288:162,setsar=1[b];[a][b]hstack=inputs=2,tile=2x8:padding=6:color=black" -frames:v 1 -q:v 2 renders/compare-60s.jpg
+python3 - <<'PY'
+import hashlib, subprocess
+from pathlib import Path
+def git(*args):
+    return subprocess.check_output(['git',*args])
+head=git('rev-parse','HEAD').decode().strip()
+assert git('ls-remote','origin','refs/heads/main').decode().split()[0]==head
+assert git('rev-parse','FETCH_HEAD').decode().strip()==head
+files=set(git('ls-tree','-r','--name-only','FETCH_HEAD').decode().splitlines())
+required='AGENTS.md CONTEXT.md REQUIREMENTS.md HANDOFF.md TASKS.md DECISIONS.md HISTORY.md ERRORS.md ENVIRONMENT.md PROGRESS.md README.md analysis.md Iskra.blend iskra.py rig.py studio.py motion.py evening.py renders/Iskra.mp4 renders/Iskra-60s.mp4 renders/minute.flac renders/compare-60s.jpg film/render.py film/bake.py film/places.py film/cast.py film/meshes.npz film/conform.py film/verify.py film/assemble.sh film/action.py film/rescue.py film/draw.py film/arena.mp4 film/street.mp4 film/pickups.mp4 film/retakes.mp4'.split()
+assert all(p in files for p in required)
+assert all('walk/%04d.png'%i in files for i in range(1,151))
+assert not git('status','--porcelain')
+for path in ['renders/Iskra-60s.mp4','renders/minute.flac','renders/compare-60s.jpg','Iskra.blend']:
+    raw=git('show','FETCH_HEAD:'+path)
+    h=hashlib.sha256(raw).hexdigest()
+    assert h==hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    print(path,len(raw),h)
+print('Head verified', head, 'total',len(files),'files')
+PY
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

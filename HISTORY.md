@@ -866,3 +866,15 @@ MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/works
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сохранить 475 кадров первой части и городские декорации
+
+Первый фрагмент red-1.mp4 содержит 475 кадров 1280×720, длительность 15,833 с без звука. Добавлены фасады с витринами, мокрая дорога, задние планы машин и остановка в street.py. Модуль прошёл py_compile.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-1.mp4 0 475
+python3 -m py_compile film/street.py
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-1.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

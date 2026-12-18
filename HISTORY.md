@@ -823,3 +823,15 @@ PY
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Сверить все 360 пар кадров первой минуты по шесть в секунду
+
+Просмотрены все пары на 12 листах film/review/old-01…12.jpg, исходник слева, прежний рендер справа. Обнаружены смещения склеек 99, 134, 160, 192, 558, 599, 749, 925, 1055, 1456, 1569. Пропущены бросок вверх, сбор платформы и отделение крышки. Палитра героя, рисунок арены, стекло и отражения требуют правок. Первая версия до новой правки доступна по 5654a93.
+
+```sh
+ffmpeg -v error -y -threads 4 -i renders/Iskra-60s.mp4 -vf "select='not(mod(n,5))',scale=192:108:flags=area" -fps_mode passthrough -pix_fmt rgb24 -f rawvideo /workspace/scratch/old360.rgb
+mkdir -p film/review
+ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 30 -i /workspace/scratch/minute.rgb -f rawvideo -pix_fmt rgb24 -s 192x108 -framerate 6 -i /workspace/scratch/old360.rgb -filter_complex "[0:v]select='not(mod(n,5))',setpts=N/(6*TB)[a];[a][1:v]hstack=inputs=2:shortest=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\:n*5\:d}':fontcolor=white:fontsize=10:box=1:boxcolor=black@0.65:x=1:y=1,tile=3x10:padding=4:color=black" -fps_mode passthrough -frames:v 12 -q:v 2 film/review/old-%02d.jpg
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

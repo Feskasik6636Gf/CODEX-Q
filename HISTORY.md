@@ -1038,3 +1038,15 @@ ffmpeg -v error -i renders/minute.flac -c:a pcm_s24le -f hash -hash sha256 -
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Закрыть повторный рендер четырёх блоков
+
+Последний блок содержит все 386 кадров. Проверены четыре файла общим размером 94 959 754 байта.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/red-4.mp4 1414 1800
+ffprobe -v error -show_entries stream=nb_frames,duration,width,height -of json film/red-4.mp4
+du -bc film/red-*.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

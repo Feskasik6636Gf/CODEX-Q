@@ -769,3 +769,14 @@ stat -c '%d %n' /workspace/scratch renders
 ```
 
 Сохранение и сверка по разделу «Порядок публикации контрольной точки».
+
+## Опубликовать 476 повторно отрисованных кадров по результатам сравнения
+
+Готов film/retakes.mp4, H.264 при 30 fps. Проверено наличие всех 476 кадров. Для сборки доступны три исходных видеофайла, повторные планы и стереодорожка FLAC. До замены в main хранится первая версия ролика.
+
+```sh
+MESA_SHADER_CACHE_DIR=/workspace/scratch/mesa LP_NUM_THREADS=3 PYTHONPATH=/workspace/scratch/graphics python3 film/render.py film/retakes.mp4 retakes
+ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration -of json film/retakes.mp4
+```
+
+Сохранение и сверка по разделу «Порядок публикации контрольной точки».

@@ -62,6 +62,7 @@ flat out float toon;
 void main(){
     mat4 m=camera*transpose(mat4(r0,r1,r2,vec4(0,0,0,1)));
     vec4 v=m*vec4(p,1);
+    if(v.z < -9.3 && v.z > -11.0) v.y += min(.94,.012*v.x*v.x);
     N=normalize(mat3(m)*n+vec3(0.00001));
     float line=style.w<0?pen*length(m[0].xyz):style.w*length(m[0].xyz);
     if(outline==1){
@@ -107,12 +108,18 @@ void main(){
     vec2 p=v-.5;
     vec4 layer=texture(img,v);
     vec3 col=mix(mix(bot,top,v.y),layer.rgb,layer.a);
-    if(blur>.01 && texture(depth,v).r>.55){
+    if(texture(depth,v).r>.606 && texture(depth,v).r<.641){
+        float beam=pow(abs(sin(v.x*16.+sin(t)*.47+v.y*.83)),25.);
+        col+=vec3(.12,.17,.29)*beam;
+        col+=.05*hash(floor(v*vec2(740.,410.)));
+    }
+    if(blur>.01 && layer.a>.99 && texture(depth,v).r>.55){
         vec2 k=blur*vec2(.0024,.004);
         vec3 sum=col*2.;
         for(int i=0;i<8;i++){
             float a=float(i)*2.4;
-            sum+=texture(img,v+k*vec2(cos(a),sin(a))*sqrt(float(i))).rgb;
+            vec4 hit=texture(img,v+k*vec2(cos(a),sin(a))*sqrt(float(i)));
+            sum+=mix(col,hit.rgb,hit.a);
         }
         col=sum*.1;
     }

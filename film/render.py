@@ -1,0 +1,41 @@
+"""Render a contiguous range of the film, or a sheet of specific frames."""
+import subprocess
+import sys
+import time
+from action import *
+
+def setup(f):
+    frame=Frame(f)
+    if f<1056:
+        fight(frame)
+    else:
+        from rescue import rescue
+        rescue(frame)
+    return frame
+
+def run():
+    dest=sys.argv[1]
+    start=time.monotonic()
+    if dest.endswith('.jpg'):
+        ids=[int(i) for i in sys.argv[2:]]
+        w,h=288,162
+        options=['-vf',f'tile=4x{(len(ids)+3)//4}','-q:v','2','-frames:v','1']
+    else:
+        ids=range(int(sys.argv[2]),int(sys.argv[3]))
+        w,h=1280,720
+        options=['-c:v','libx264','-preset','veryfast','-crf','13','-threads','3',
+                 '-pix_fmt','yuv420p','-movflags','+faststart']
+    out=Screen(w,h)
+    with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-s',f'{w}x{h}',
+           '-pix_fmt','rgb24','-framerate','30','-i','-',*options,dest],stdin=subprocess.PIPE) as enc:
+        for num,f in enumerate(ids):
+            sc=setup(f)
+            enc.stdin.write(out.render(sc))
+            if num%30==0:
+                print('frame',f,'elapsed',round(time.monotonic()-start,2),flush=True)
+        enc.stdin.close()
+        if enc.wait()!=0:
+            raise RuntimeError('video encode failed')
+
+if __name__=='__main__':
+    run()

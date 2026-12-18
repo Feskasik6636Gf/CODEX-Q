@@ -38,8 +38,8 @@ def arena(s,pan=0,pitch=0,zoom=1):
         s.box(q,j*.482,-2.195,1.1,.084,.071,.01,'28213B',41)
     for j in range(7):
         s.box(q,0,-2.46-j*.635,1.04,26,.012,.01,'797694')
-    s.ball(q,-pan%4,-4.45,1.23,5.68,.924,.044,'B1B4CF',0,0,0)
-    s.ball(q,-pan%4,-4.45,1.3,5.51,.867,.044,'636C97',0,0,0)
+    s.ball(q,-(pan%4),-4.45,1.23,5.68,.924,.044,'B1B4CF',0,0,0)
+    s.ball(q,-(pan%4),-4.45,1.3,5.51,.867,.044,'636C97',0,0,0)
 
 def board(s,x,y,k,z=-3):
     m=T(x,y,z)@S(k,k,.65)
@@ -63,7 +63,7 @@ def phone(s,x,y,k,a=0):
 
 def city(s,pan=0,shop=False,warm=False,road=False):
     s.sky=('D07583' if warm else '191635','FFCA89' if warm else '665180')
-    s.water=.235
+    s.water=.166
     far=T((pan*.39)%13,0,-16)
     for i in range(-13,8):
         h=2.95+sin(i*31.)*1.44
@@ -96,7 +96,7 @@ def city(s,pan=0,shop=False,warm=False,road=False):
         for i in range(-4,5):
             x=i*8+pan
             if abs(x)>17: continue
-            m=T(x,0,-10)
+            m=T(x,0,-12)
             s.box(m,0,1.3,0,3.99,3.453,.21,'653F55')
             for j in range(6):
                 x=-3.29+j*1.302
@@ -183,7 +183,7 @@ def vehicle(s,x,y,k,angle=0,bus=False,yaw=0,z=1,paint='158999'):
     s.box(q,0,1.91,1.921,.993,.409,.024,'38506A')
     for d in [-1,1]:
         s.shape('block',q,.548*d,1.78,1.954,.185,.248,.022,'B28260',.09)
-        s.box(q,d*.862,.873,1.903,.188,.152,.034,'FFF6C8')
+        s.box(q,d*.862,.873,1.921,.188,.152,.034,'FFF6C8')
         s.box(q,d*1.267,1.76,1.344,.114,.262,.168,'182339')
     s.box(q,0,1.326,1.916,1.15,.055,.028,'FFF4C5')
     s.shape('block',q,0,.825,1.962,.65,.372,.061,'14172B',.057)
